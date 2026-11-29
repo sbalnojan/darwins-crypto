@@ -1,0 +1,6 @@
+marimo
+dune-client
+openai
+pandas
+altair
+python-dotenv
