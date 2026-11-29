@@ -13,8 +13,7 @@ A screening tool for my own judgment, not investment advice.
 3. **Levels 2–3:** four trend checks; the fair-price guardrail is exclusion #5.
 4. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
 5. **Charts:** price with 13- and 40-week averages, supply, holders, DEX volume.
-6. **My call:** a probability for eligible tokens, saved to `data/calls.csv`.
-7. **Agent:** asks and answers about this token; reads the cached tables and runs Dune queries.
+6. **Agent:** asks and answers about this token; reads the cached tables and runs Dune queries.
 
 Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs/philosophy.md).
 
@@ -41,7 +40,6 @@ crypto_filter/dune.py      runs queries/ against Dune, caches results, logs cred
 queries/*.sql              one DuneSQL query per table the rules use
 data/samples/              fictional sample tokens
 data/cache/                tokens fetched from Dune (one folder each, with overrides.json for facts filled in by hand)
-data/calls.csv             my probability calls
 data/exclusions.csv        tokens currently excluded, and until when
 data/credits.csv           Dune credits used per query
 ```

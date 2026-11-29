@@ -9,7 +9,6 @@ DATA = ROOT / "data"
 SAMPLES = DATA / "samples"
 CACHE = DATA / "cache"
 EXCLUSIONS_CSV = DATA / "exclusions.csv"
-CALLS_CSV = DATA / "calls.csv"
 
 EXCLUSION_WEEKS = 13
 

@@ -4,3 +4,6 @@ testpaths = ["tests"]
 
 [tool.marimo.runtime]
 auto_instantiate = true
+
+[tool.marimo.display]
+theme = "dark"
