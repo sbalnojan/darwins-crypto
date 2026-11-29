@@ -1,0 +1,6 @@
+marimo
+dune-client
+anthropic
+pandas
+altair
+python-dotenv
