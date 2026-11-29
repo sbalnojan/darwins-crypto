@@ -1,0 +1,6 @@
+{
+  "control": "timelock",
+  "timelock_hours": 48,
+  "is_stablecoin": false,
+  "is_wrapped": false
+}
