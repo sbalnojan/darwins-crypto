@@ -1,6 +1,6 @@
 marimo
 dune-client
-anthropic
+openai
 pandas
 altair
 python-dotenv

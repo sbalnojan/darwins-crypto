@@ -21,7 +21,7 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 
 ## Run it
 
-Open in GitHub Codespaces. Set `DUNE_API_KEY` and `ANTHROPIC_API_KEY` as Codespaces secrets, then:
+Open in GitHub Codespaces. Set `DUNE_API_KEY` and `OPENAI_API_KEY` as Codespaces secrets, then:
 
 ```
 marimo edit notebooks/crypto_filter.py

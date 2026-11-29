@@ -2,13 +2,21 @@
   "name": "darwins-crypto",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "postCreateCommand": "pip install -r requirements.txt",
-  "forwardPorts": [2718],
+  "forwardPorts": [
+    2718
+  ],
   "portsAttributes": {
-    "2718": { "label": "marimo", "onAutoForward": "openBrowser" }
+    "2718": {
+      "label": "marimo",
+      "onAutoForward": "openBrowser"
+    }
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "marimo-team.vscode-marimo"]
+      "extensions": [
+        "ms-python.python",
+        "marimo-team.vscode-marimo"
+      ]
     }
   },
   "secrets": {
@@ -16,8 +24,8 @@
       "description": "Dune API key (needs a trial or paid plan)",
       "documentationUrl": "https://docs.dune.com/api-reference/overview/authentication"
     },
-    "ANTHROPIC_API_KEY": {
-      "description": "Key for the agent chat cell"
+    "OPENAI_API_KEY": {
+      "description": "OpenAI key for the agent chat cell"
     }
   }
 }
