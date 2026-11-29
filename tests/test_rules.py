@@ -59,3 +59,39 @@ def test_pause_events_exclude():
     td = load_token(SAMPLES / "AMMX")
     td.tables["contract_events"] = pd.DataFrame([{"event": "Paused(address)", "n": 2}])
     assert status(evaluate(td, TODAY), "1") == FAIL
+
+
+def _real_shaped_token(tmp_path):
+    """Shaped like real Dune output: sparse supply, timestamp weeks, empty events file, a burn address holder."""
+    import json
+    import shutil
+    d = tmp_path / "tok"
+    shutil.copytree(SAMPLES / "AMMX", d)
+    meta = json.loads((d / "meta.json").read_text())
+    meta["sample"] = False
+    (d / "meta.json").write_text(json.dumps(meta))
+    (d / "contract_events.csv").write_text("")  # Dune returned no rows and no columns
+    p = pd.read_csv(d / "price_weekly.csv")
+    p["week"] = p["week"] + " 00:00:00.000 UTC"
+    p.to_csv(d / "price_weekly.csv", index=False)
+    weeks = p["week"].str[:10].tolist()
+    pd.DataFrame([
+        {"week": weeks[0], "minted": 1_000_000.0, "burned": 0.0, "supply": 1_000_000.0},
+        {"week": weeks[-10], "minted": 0.0, "burned": 100_000.0, "supply": 900_000.0},  # a 10% burn 10 weeks ago
+    ]).to_csv(d / "supply_weekly.csv", index=False)
+    h = pd.read_csv(d / "holders_top.csv")
+    dead = {"address": "0x000000000000000000000000000000000000dead", "share": 0.11, "exchange": None,
+            "is_contract": False, "treasury": False}
+    pd.concat([pd.DataFrame([dead]), h]).to_csv(d / "holders_top.csv", index=False)
+    return d
+
+
+def test_real_shaped_data(tmp_path):
+    td = load_token(_real_shaped_token(tmp_path))
+    assert td.table("contract_events").empty
+    assert td.table("price_weekly")["week"].iloc[0] == "2025-07-28"
+    r = evaluate(td, TODAY)
+    assert status(r, "1") == PASS  # no events = nothing to exclude
+    assert abs(r.facts["unscheduled_26w"] - 0.10) < 1e-9  # sparse supply filled in week by week
+    assert status(r, "4") == FAIL
+    assert r.facts["top10_share"] < 0.16  # burned tokens don't count as a holder

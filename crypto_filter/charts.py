@@ -34,11 +34,11 @@ def price(td: TokenData) -> alt.Chart:
 
 
 def supply(td: TokenData) -> alt.Chart:
-    df = td.table("supply_weekly")
-    if df is None or df.empty:
+    from .rules import _weekly_supply
+    d = _weekly_supply(td)
+    if d is None:
         return _empty("Supply")
-    d = df.sort_values("week").copy()
-    d["week"] = pd.to_datetime(d["week"])
+    d = d.tail(70)
     return alt.Chart(d).mark_line(interpolate="step-after", color=BLUE).encode(
         x=alt.X("week:T", title=None), y=alt.Y("supply:Q", title="tokens", scale=alt.Scale(zero=False)),
         tooltip=["week:T", "supply:Q", "minted:Q", "burned:Q"],

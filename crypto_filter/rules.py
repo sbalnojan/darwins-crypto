@@ -8,6 +8,8 @@ from statistics import mean, median, pstdev
 
 import math
 
+import pandas as pd
+
 from .config import EXCLUSION_WEEKS, T
 from .data import TokenData
 
@@ -69,6 +71,27 @@ def _prices(td: TokenData) -> list[float]:
     return [float(p) for p in df.sort_values("week")["price_usd"].dropna()]
 
 
+BURN_ADDRESSES = {"0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"}
+
+
+def _weekly_supply(td: TokenData) -> pd.DataFrame | None:
+    """Dune only returns weeks with a mint or burn. Fill in the quiet weeks up to the latest price week."""
+    s = td.table("supply_weekly")
+    if s is None or s.empty:
+        return None
+    s = s.copy()
+    s["week"] = pd.to_datetime(s["week"])
+    end = s["week"].max()
+    p = td.table("price_weekly")
+    if p is not None and not p.empty:
+        end = max(end, pd.to_datetime(p["week"]).max())
+    weeks = pd.date_range(s["week"].min(), end, freq="7D")
+    s = s.groupby("week")[["minted", "burned", "supply"]].last().reindex(weeks)
+    s[["minted", "burned"]] = s[["minted", "burned"]].fillna(0.0)
+    s["supply"] = s["supply"].ffill()
+    return s.rename_axis("week").reset_index()
+
+
 def _combine(parts: list[str]) -> str:
     if FAIL in parts:
         return FAIL
@@ -102,9 +125,8 @@ def facts(td: TokenData) -> dict:
         if med > 0:
             f["vol_ratio"] = roll[-1] / med
 
-    s = td.table("supply_weekly")
-    if s is not None and not s.empty:
-        s = s.sort_values("week").reset_index(drop=True)
+    s = _weekly_supply(td)
+    if s is not None:
         f["supply"] = float(s["supply"].iloc[-1])
         last = s.tail(27)
         if len(last) >= 2:
@@ -135,7 +157,8 @@ def facts(td: TokenData) -> dict:
 
     h = td.table("holders_top")
     if h is not None and not h.empty:
-        mask = h["exchange"].isna() & ~h["is_contract"].astype(bool)
+        burned = h["address"].astype(str).str.lower().isin(BURN_ADDRESSES)
+        mask = h["exchange"].isna() & ~h["is_contract"].astype(bool) & ~burned
         if "treasury" in h.columns:
             mask &= ~h["treasury"].fillna(False).astype(bool)
         f["top10_share"] = float(h[mask].sort_values("share", ascending=False).head(10)["share"].sum())

@@ -13,7 +13,8 @@ WITH moves AS (
 balances AS (
     SELECT address, sum(delta) AS balance
     FROM moves
-    WHERE address <> 0x0000000000000000000000000000000000000000
+    WHERE address NOT IN (0x0000000000000000000000000000000000000000,
+                          0x000000000000000000000000000000000000dead)
     GROUP BY 1
     HAVING sum(delta) > 0
 ),

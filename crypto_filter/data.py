@@ -44,10 +44,31 @@ def load_token(folder: Path) -> TokenData:
     tables: dict[str, pd.DataFrame | None] = {}
     for name in TABLES:
         p = folder / f"{name}.csv"
-        tables[name] = pd.read_csv(p) if p.exists() else None
+        tables[name] = _read(p, EMPTY_COLUMNS.get(name)) if p.exists() else None
     for extra in sorted(folder.glob("agent_*.csv")):
-        tables[extra.stem] = pd.read_csv(extra)
+        tables[extra.stem] = _read(extra)
     return TokenData(folder=folder, meta=meta, overrides=overrides, tables=tables)
+
+
+# Columns for queries that can legitimately return no rows (e.g. a token that never paused anyone).
+EMPTY_COLUMNS = {"contract_events": ["event", "n"]}
+
+
+def _read(path: Path, empty_columns: list[str] | None = None) -> pd.DataFrame:
+    """Read a cached CSV. An empty result is an empty table, not missing data."""
+    try:
+        df = pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=empty_columns or [])
+    return normalize_dates(df)
+
+
+def normalize_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """Dune returns '2025-10-06 00:00:00.000 UTC' for timestamps and '2025-10-06' for dates; keep the date."""
+    for col in ("week", "day"):
+        if col in df.columns:
+            df[col] = df[col].astype(str).str[:10]
+    return df
 
 
 def token_folder(chain: str, address: str) -> Path:

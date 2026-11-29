@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import DATA, QUERIES
-from .data import TABLES, token_folder
+from .data import TABLES, normalize_dates, token_folder
 
 CREDITS_CSV = DATA / "credits.csv"
 SUPPORTED_CHAINS = ["ethereum", "base", "arbitrum", "optimism", "polygon", "bnb"]
@@ -64,7 +64,8 @@ def run_sql(sql: str, label: str = "ad hoc", performance: str = "medium") -> tup
     while res.next_uri:
         res = client.get_execution_results(job, offset=res.next_offset)
         rows += res.get_rows()
-    df = pd.DataFrame(rows)
+    cols = res.result.metadata.column_names if res.result and res.result.metadata else None
+    df = normalize_dates(pd.DataFrame(rows, columns=cols) if cols else pd.DataFrame(rows))
     _log_credits(label, status.execution_cost_credits, len(df), time.time() - t0)
     return df, status.execution_cost_credits
 
