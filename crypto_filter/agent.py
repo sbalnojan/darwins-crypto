@@ -88,6 +88,7 @@ class Agent:
         self.credit_budget = credit_budget if credit_budget is not None else float(os.environ.get("AGENT_CREDIT_BUDGET", 50))
         self.credits_spent = 0.0
         self.trace: list[dict] = []
+        self._first: int | None = None
 
     # tools --------------------------------------------------------------
     def _td(self) -> TokenData:
@@ -170,7 +171,12 @@ class Agent:
         return _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
 
     def __call__(self, messages, config=None) -> str:
-        history = [{"role": m.role, "content": str(m.content)} for m in messages if m.role in ("user", "assistant")]
+        msgs = [m for m in messages if m.role in ("user", "assistant")]
+        # The chat UI keeps its history when you switch tokens. This agent only sees what was
+        # said since it took over, so earlier talk about another token can't leak in.
+        if self._first is None:
+            self._first = max(len(msgs) - 1, 0)
+        history = [{"role": m.role, "content": str(m.content)} for m in msgs[self._first:]]
         try:
             return self.reply(history)
         except Exception as e:

@@ -160,7 +160,8 @@ def _(Agent, folder, mo):
     )
     mo.vstack([
         mo.md("### 7 · Agent\n\nKnows the philosophy, the rules, this verdict and every number behind it. "
-              "Reads the cached tables and, with a Dune key, runs new queries. It never changes the verdict."),
+              "Reads the cached tables and, with a Dune key, runs new queries. It never changes the verdict. "
+              "After switching tokens it starts fresh; clear old messages with the ⟳ button."),
         chat,
     ])
     return

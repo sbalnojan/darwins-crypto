@@ -67,3 +67,10 @@ def test_missing_openai_key_is_a_readable_message(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     out = Agent(SAMPLES / "AMMX")([NS(role="user", content="hi")])
     assert "OPENAI_API_KEY is not set" in out
+
+
+def test_history_from_before_a_token_switch_is_dropped():
+    client = FakeClient("get_table", {"name": "price_weekly", "last_rows": 1})
+    old = [NS(role="user", content="about AMMX"), NS(role="assistant", content="AMMX answer")]
+    Agent(SAMPLES / "NEWT", client=client)(old + [NS(role="user", content="about NEWT")])
+    assert client.calls[0]["input"] == [{"role": "user", "content": "about NEWT"}]

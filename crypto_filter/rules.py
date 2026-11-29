@@ -276,10 +276,10 @@ def evaluate(td: TokenData, today: date | None = None) -> Result:
     if fails:
         verdict = EXCLUDED
         until = (today + timedelta(weeks=EXCLUSION_WEEKS)).isoformat()
-        reasons = [f"#{c.id} {c.name}: {c.value}" for c in fails]
+        reasons = [f"{c.id} · {c.name}: {c.value}" for c in fails]
     elif missing:
         verdict, until = SKIPPED, None
-        reasons = [f"#{c.id} {c.name}: {c.value}" for c in missing]
+        reasons = [f"{c.id} · {c.name}: {c.value}" for c in missing]
     elif all(c.status == PASS for c in l2):
         verdict, until, reasons = ELIGIBLE, None, []
     else:

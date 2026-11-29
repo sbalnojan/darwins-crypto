@@ -23,7 +23,8 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 Open the repo in GitHub Codespaces. Add `OPENAI_API_KEY` and, when you have one, `DUNE_API_KEY` as Codespaces secrets. Then:
 
 ```
-marimo edit notebooks/darwin.py
+marimo run notebooks/darwin.py     # use it as an app
+marimo edit notebooks/darwin.py    # change it
 ```
 
 Without a Dune key the notebook runs on three **fictional sample tokens** in `data/samples/`, one for each path through the rules: AMMX (eligible), NEWT (excluded) and SLOWX (not eligible).
