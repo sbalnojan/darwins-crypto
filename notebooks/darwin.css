@@ -17,3 +17,17 @@ select, input[type="text"], textarea {
   color: #E6EDF3 !important;
 }
 button { font-family: "Inter", system-ui, sans-serif; }
+
+/* Let the grid show through: no grey panel behind each cell in the app view. */
+.marimo-cell.published {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.mathjax_ignore.bg-background {
+  background-color: #07090D !important;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px) !important;
+  background-size: 48px 48px !important;
+}
