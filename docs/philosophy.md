@@ -1,30 +1,28 @@
-> My investing philosophy, written for FX. The crypto version of the rules is in rules.md.
+# My crypto investing philosophy
 
-# **Your FX trading philosophy & filtering system**
+My approach starts from Pulak Prasad's *What I Learned About Investing from Darwin*: a Darwinian selection process, combined with value-investing discipline and trend following.
 
-Your approach is essentially **a Darwinian selection process applied to currency markets, combined with value-investing principles, strict risk management and trend following.**
+Rather than looking for reasons to buy a token, I start with the widest possible universe and eliminate inferior opportunities until only a handful of high-quality candidates remain.
 
-Rather than actively looking for reasons to buy a currency pair, you start with the widest possible universe and systematically eliminate inferior opportunities until only a handful of high-quality candidates remain.
+I am not trying to catch every token that goes up. I am trying to minimize the chance of buying a bad one.
 
-You are not trying to capture every profitable trade. You are trying to minimize the probability of entering a bad one.
+**I would rather miss ten good opportunities than knowingly enter one bad one.**
 
-**You would rather miss ten good opportunities than deliberately enter one bad opportunity.**
+## 1. Inspirations
 
-# **1. Your intellectual inspirations**
+**Pulak Prasad — *What I Learned About Investing from Darwin***
 
-**Pulak Prasad — What I Learned About Investing from Darwin**
-
-The foundation of your selection process.
+The foundation of the selection process.
 
 - Avoid big risks.
 - Buy high quality at a fair price.
 - Be very lazy.
 
-You first identify what you should never buy, before considering what you should buy.
+First decide what I should never buy, before considering what I should buy.
 
-**Howard Marks — The Most Important Thing**
+**Howard Marks — *The Most Important Thing***
 
-The foundation of your risk philosophy.
+The foundation of the risk philosophy.
 
 - Prioritize risk over potential returns.
 - Understand price in relation to value.
@@ -32,289 +30,101 @@ The foundation of your risk philosophy.
 - Accept missed opportunities.
 - Understand market cycles.
 
-You do not need to be continuously invested to be a successful investor.
+I don't need to be invested all the time to be a successful investor.
 
-**Paul Tudor Jones — Trend Following**
+**Paul Tudor Jones — trend following**
 
-The foundation of your directional trading philosophy.
+The foundation of the directional view, read simply: something that is going up is more likely to keep going up than I am willing to bet on a reversal.
 
-Your interpretation of his approach is remarkably simple: something that is going up is more likely to continue going up than you are willing to bet on a reversal.
+Buy demonstrated strength, not anticipated strength.
 
-Buy demonstrated strength rather than anticipated strength.
-
-Together, these three philosophies form the basis of your system:
-
-| Inspiration      | Role in your system             |
-| ---------------- | ------------------------------- |
-| Darwin           | Selection through elimination   |
-| Pulak Prasad     | Quality, exclusion and patience |
-| Howard Marks     | Risk, valuation and discipline  |
+| Inspiration | Role in the system |
+| --- | --- |
+| Darwin, via Prasad | Selection through elimination |
+| Pulak Prasad | Quality, exclusion and patience |
+| Howard Marks | Risk, valuation and discipline |
 | Paul Tudor Jones | Momentum and trend continuation |
 
-# **2. Your complete filtering architecture**
+## 2. The filtering architecture
 
-Conceptual illustration — every successive filter reduces the number of eligible opportunities.
+Every level exists to eliminate tokens, not to manufacture reasons to buy. No token is entitled to reach the next level. The exact rules and thresholds are in [`rules.md`](rules.md).
 
-Every level is designed to eliminate opportunities, not manufacture reasons to trade. No currency pair is entitled to progress to the next level.
+### Level 0 — The universe
 
-## **Level 0 — The universe**
+One token at a time, judged in USD, with a holding horizon of about three months (13 weeks). The data is on-chain: price history, supply, holders, issuance, liquidity.
 
-Start with the broadest practical universe of liquid, tradable currency pairs.
+### Level 1 — Zero-tolerance exclusions
 
-Your original system includes G10 currencies and selected liquid emerging-market currencies such as MXN, BRL and ZAR.
+The most important level, and the one most directly from Prasad: before asking whether a token is attractive, ask whether it is unacceptable. Eight exclusions:
 
-The starting data includes price history, momentum, interest-rate differentials, purchasing power parity, sovereign risk, monetary policy, volatility and liquidity.
+1. **Exit risk.** Someone can freeze, pause or blacklist the token, or it has been hacked recently.
+2. **Structural downtrend.** No turnarounds.
+3. **Dilution overhang.** Large unlocks are coming, or the treasury is selling.
+4. **Erratic supply policy.** Unscheduled mints, changing issuance, abnormal volatility.
+5. **Overheated.** Price far above what holders paid for it.
+6. **Pegs and control.** Stablecoins and wrapped tokens; tokens controlled by an admin key or a handful of wallets.
+7. **Net dilution.** Holding a token pays nothing by default. If new issuance outpaces what flows back to holders (fees, buybacks, burns), simply holding it costs me.
+8. **Insufficient liquidity.** Too little real trading to get in and out.
 
-Your intended holding horizon is approximately **three months**, with weekly decision-making rather than daily speculation.
+Failing one is deliberately severe:
 
-## **Level 1 — Zero-tolerance exclusion filter**
-
-This is arguably the most important part of your entire system and the part most directly inspired by Pulak Prasad.
-
-Before determining whether something is attractive, determine whether it is unacceptable.
-
-Your existing Level 1 document defines eight automatic disqualifiers.
-
-**1. Capital controls and sanctions**
-
-Reject currencies subject to relevant sanctions, extensive capital controls or newly tightened restrictions.
-
-**2. Structural downtrends**
-
-Reject turnaround opportunities where the 12-month return is zero or negative, or price is below its 40-week moving average.
-
-**3. Excessive sovereign debt and financial stress**
-
-Reject when public debt exceeds 90% of GDP and is rising, or five-year sovereign CDS spreads are in the highest quartile of the G20 comparison set.
-
-**4. Erratic monetary policy**
-
-Reject three or more policy-rate changes or two or more ad hoc FX interventions within six months, or realized weekly volatility exceeding twice its one-year median.
-
-**5. Excessive valuation**
-
-Reject currencies estimated to be more than 15% overvalued according to PPP or BEER valuation models.
-
-**6. Governance and currency peg risks**
-
-Reject pegged or heavily managed currencies, or those with a central-bank independence score below 0.4 on the specified index.
-
-**7. Unfavorable carry**
-
-Reject annualized negative carry exceeding 0.25% when momentum is only marginally positive.
-
-**8. Insufficient liquidity**
-
-Reject excessive bid-ask spreads above 20 pips for majors or 40 pips for liquid emerging-market pairs, or daily turnover below 1% of global FX volume.
-
-The consequences of failing any one of these filters are deliberately severe:
-
-- Automatic disqualification.
+- Automatic exclusion.
 - No consideration for at least 13 weeks.
-- Restart the exclusion period if the condition reappears.
-- Missing or ambiguous data means skipping the opportunity.
+- The clock restarts if the condition comes back.
+- Missing or ambiguous data means skip.
 
-There is no compensating for a failed exclusion filter with an exceptionally attractive score elsewhere.
+A great score elsewhere never makes up for a failed exclusion.
 
 **A bad opportunity with good characteristics is still an unacceptable opportunity.**
 
-## **Level 2 — Identify high-quality opportunities**
+### Level 2 — Quality
 
-Once you have eliminated everything you do not want to own, you start identifying what you actually want to own.
+Once I've eliminated everything I don't want to own, I look for what I do want to own. Quality means observable behavior, not predictions:
 
-In your system, quality is defined primarily through observable behavior rather than economic predictions.
+- Positive 12-month return.
+- Price above its 40-week moving average.
+- Positive 13-week return.
+- Price above its 13-week moving average.
 
-| Quality criterion        | Requirement                                |
-| ------------------------ | ------------------------------------------ |
-| Structural trend         | Positive 12-month trend                    |
-| Long-term price strength | Above 40-week moving average               |
-| Intermediate momentum    | Positive 13-week return                    |
-| Intermediate trend       | Above 13-week SMA                          |
-| Carry                    | At least +0.5 percentage points annualized |
-| Monetary stability       | Passes Level 1                             |
-| Sovereign stability      | Passes Level 1                             |
-| Liquidity                | Passes Level 1                             |
+I am not interested in predicting bottoms, finding turnarounds or betting against the trend.
 
-The combination of structural and intermediate trend requirements is a conservative interpretation of your two existing rule sets.
+### Level 3 — High quality at a fair price
 
-You want to buy currencies that are already demonstrating strength, against currencies that are relatively weaker, while benefiting from supportive interest-rate differentials.
+Where Marks and Prasad meet. A strong token is not automatically a good purchase; the price still matters. Valuation is a guardrail, not a buy signal: I won't buy a token because it's cheap, and I won't buy one that is far too expensive because it's strong.
 
-You are not interested in predicting bottoms, identifying turnarounds or betting against the prevailing trend.
+The sweet spot: an acceptable token with demonstrated upward momentum, no net dilution and a reasonable price.
 
-## **Level 3 — High quality at a fair price**
+### Level 4 — Ranking (optional)
 
-This is where Howard Marks and Pulak Prasad intersect.
+Only tokens that pass every earlier level get ranked, against the others I've analyzed. Shorter-term momentum weighs most, because the horizon is about three months. If only one qualifies, that's one. If none qualify, I buy nothing.
 
-A strong currency is not automatically a good purchase. The price you pay still matters.
+## 3. How I decide
 
-Your valuation framework uses:
+At every stage, the burden of proof is on the token.
 
-- **PPP:** Purchasing Power Parity.
-- **BEER:** Behavioral Equilibrium Exchange Rate.
-- Relative valuation between the two currencies.
-- An upper limit on acceptable overvaluation.
+I never lower my standards just because I haven't bought anything in a while.
 
-Valuation is a guardrail, not a buy signal.
+## 4. Ten commandments
 
-You will not buy a currency simply because it is cheap. Equally, you will not buy an excessively expensive currency simply because it is strong.
+1. Avoid big risks before pursuing big returns.
+2. Eliminate before selecting.
+3. Never speculate on turnarounds.
+4. Buy demonstrated strength, not predicted strength.
+5. Never knowingly overpay for quality.
+6. Prefer several supporting characteristics over a single attractive signal.
+7. Err on the side of omission rather than commission.
+8. Never force a trade.
+9. Never deviate from the predetermined rules.
+10. Accept inactivity as a legitimate investment decision.
 
-### **Your ideal opportunity**
+## 5. In one statement
 
-The sweet spot is a fundamentally acceptable currency, with demonstrated upward momentum, positive carry and reasonable valuation.
-
-## **Level 4 — Rank the surviving opportunities**
-
-Only after passing the preceding filters does a currency pair deserve to be scored.
-
-Your updated three-month system uses the following formula:
-
-### **Opportunity score**
-
-\\[ \begin{aligned} S={}&0.50R\_{13w}\\\ &+0.25R\_{26w}\\\ &+0.25R\_{52w}\\\ &+0.30R\_{\text{carry}}\\\ &-0.20R\_{|\text{PPP}|} \end{aligned} \\]
-
-13-week momentum rank
-
-+0.50
-
-26-week momentum rank
-
-+0.25
-
-52-week momentum rank
-
-+0.25
-
-Carry rank
-
-+0.30
-
-Absolute PPP misvaluation penalty
-
--0.20
-
-Coefficients from your v1.1 draft, not normalized percentage weights.
-
-Shorter-term momentum receives the greatest individual weight because your intended holding period is approximately three months. Longer-term momentum provides additional context.
-
-Carry improves the score, while absolute valuation deviations reduce it.
-
-You then select only the highest-ranking five to eight opportunities at most. If only one qualifies, you buy one. If none qualify, you buy nothing.
-
-# **3. Execution and risk management**
-
-Even a high-quality opportunity at a fair price can result in a loss. Therefore, selection alone is not enough.
-
-Your execution framework is intended to be entirely mechanical.
-
-| Rule                             | Current system                                     |
-| -------------------------------- | -------------------------------------------------- |
-| Review frequency                 | Every Friday after New York close                  |
-| Target holding period            | Approximately 13 weeks                             |
-| Entry                            | Next qualifying weekly close or 1× ATR pullback    |
-| Risk per trade                   | 0.5–1% of equity                                   |
-| Initial stop-loss                | 3× ATR(20)                                         |
-| Trailing stop                    | 3× ATR once profitable                             |
-| Portfolio volatility target      | Approximately 10% annualized                       |
-| Maximum concurrent positions     | 5–8                                                |
-| Maximum single-currency exposure | 40%                                                |
-| Crash protection                 | Reduce or exit exposure during abnormal volatility |
-| Discretionary overrides          | None                                               |
-
-The objective is to protect yourself against individual errors, excessive leverage, correlated positions and adverse market developments.
-
-## **Exit rules**
-
-Any one of the following is sufficient to trigger an exit under your updated system:
-
-- Weekly close below the 13-week moving average.
-- 13-week momentum becomes zero or negative.
-- Trailing stop is triggered.
-- Carry turns negative.
-- PPP overvaluation exceeds 25%.
-- After 13 weeks, the position no longer qualifies upon reassessment.
-
-You do not remain invested because you believe the market will eventually prove you right.
-
-# **4. Your weekly decision-making process**
-
-At every stage, the burden of proof is on the opportunity.
-
-You never lower your standards simply because you haven't traded in a while.
-
-# **5. The fundamental principles of your system**
-
-I would distill your entire philosophy into ten permanent commandments:
-
-01
-
-Avoid big risks before pursuing big returns.
-
-02
-
-Eliminate before selecting.
-
-03
-
-Never speculate on turnarounds.
-
-04
-
-Buy demonstrated strength, not predicted strength.
-
-05
-
-Never knowingly overpay for quality.
-
-06
-
-Prefer multiple supporting characteristics over a single attractive signal.
-
-07
-
-Err on the side of omission rather than commission.
-
-08
-
-Never force a trade.
-
-09
-
-Never deviate from predetermined risk rules.
-
-10
-
-Accept inactivity as a legitimate investment decision.
-
-# **6. What remains unresolved**
-
-Your philosophy is already well defined. However, the current technical system is still a draft, and there are several points to resolve before making the rules permanent.
-
-| Component       | Inconsistency or limitation                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| Trend           | Level 1 uses 12 months and 40 weeks; v1.1 uses 13 weeks. I have interpreted these as complementary filters. |
-| Valuation       | Level 1 excludes overvaluation above 15%; v1.1 uses 20%.                                                    |
-| Scoring         | Rank definitions and coefficients need standardization.                                                     |
-| Liquidity       | The 1% global turnover threshold may be excessively restrictive.                                            |
-| Monetary policy | Frequent rate changes do not necessarily indicate poor monetary management.                                 |
-| Sovereign debt  | High debt alone is not necessarily indicative of currency weakness.                                         |
-| Validation      | The complete system has not yet been demonstrated to work through backtesting in the supplied documents.    |
-
-I have organized your existing documents into numbered filtering levels for clarity, rather than introducing a fundamentally different strategy.
-
-These distinctions matter because a filter should eliminate opportunities for an empirically defensible reason, not simply because it sounds sensible. Otherwise, excessive filtering could inadvertently eliminate the very opportunities you seek.
-
-# **7. Your philosophy in one statement**
-
-If I were to write the founding investment philosophy for your FX system, it would be:
-
-> We do not seek to predict currency markets. We seek to identify a small number of exceptionally attractive opportunities through the systematic elimination of inferior ones.
+> I don't try to predict crypto markets. I try to find a small number of exceptionally attractive tokens by systematically eliminating inferior ones.
 >
-> We avoid unacceptable risks, purchase demonstrated strength at reasonable valuations, require supportive economic and market characteristics, and maintain strict discipline in execution and risk management.
+> I avoid unacceptable risks, buy demonstrated strength at reasonable prices, and keep strict discipline.
 >
-> We accept missed opportunities as the necessary cost of selectivity. We have no obligation to trade, no obligation to be invested, and no obligation to participate in every profitable market movement.
+> I accept missed opportunities as the cost of selectivity. I have no obligation to buy, no obligation to be invested, and no obligation to take part in every rally.
 >
-> Our default position is inactivity. An opportunity must earn its place in our portfolio.
+> My default is inactivity. A token has to earn its place.
 
-Ultimately, **you are building a system for deciding what not to buy, with the occasional purchase being a by-product of that process.**
-
-That is what makes your approach particularly Darwinian.
+Ultimately this is a system for deciding what not to buy, with the occasional purchase as a by-product. That's what makes it Darwinian.
