@@ -11,20 +11,20 @@ from crypto_filter.rules import evaluate
 
 
 class FakeClient:
-    """First call asks for a tool, second call answers."""
+    """Stands in for OpenAI's Responses API: first call asks for a tool, second call answers."""
 
     def __init__(self, tool, args):
         self.calls = []
         self.tool, self.args = tool, args
-        self.chat = NS(completions=NS(create=self.create))
+        self.responses = NS(create=self.create)
 
-    def create(self, model, messages, tools):
-        self.calls.append(messages)
+    def create(self, model, instructions, input, tools, previous_response_id=None):
+        self.calls.append({"input": input, "previous": previous_response_id})
         if len(self.calls) == 1:
-            call = NS(id="c1", function=NS(name=self.tool, arguments=json.dumps(self.args)))
-            return NS(choices=[NS(message=NS(content="", tool_calls=[call]))])
-        tool_msg = messages[-1]
-        return NS(choices=[NS(message=NS(content=f"Done. Tool said: {tool_msg['content'][:40]}", tool_calls=None))])
+            call = NS(type="function_call", call_id="c1", name=self.tool, arguments=json.dumps(self.args))
+            return NS(id="r1", output=[call], output_text="")
+        out = input[-1]["output"]
+        return NS(id="r2", output=[NS(type="message")], output_text=f"Done. Tool said: {out[:40]}")
 
 
 def test_system_prompt_has_philosophy_rules_and_verdict():
@@ -41,7 +41,8 @@ def test_tool_loop_reads_a_cached_table():
     out = Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Who holds it?")])
     assert out.startswith("Done. Tool said: address,share")
     assert "Tools used (1)" in out
-    assert client.calls[1][-1]["role"] == "tool"
+    assert client.calls[1]["previous"] == "r1"
+    assert client.calls[1]["input"][0]["type"] == "function_call_output"
 
 
 def test_no_dune_queries_for_samples():

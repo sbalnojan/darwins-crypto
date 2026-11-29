@@ -54,7 +54,8 @@ def holders(td: TokenData) -> alt.Chart:
     d.loc[d["is_contract"].astype(bool), "kind"] = "contract (not counted)"
     d.loc[d["exchange"].notna(), "kind"] = "exchange (not counted)"
     d = d.sort_values("share", ascending=False).head(15)
-    d["label"] = d["address"].astype(str).str[:10]
+    a = d["address"].astype(str)
+    d["label"] = (a.str[:6] + "…" + a.str[-4:]).where(a.str.len() > 12, a)
     bars = alt.Chart(d).mark_bar().encode(
         y=alt.Y("label:N", sort="-x", title=None), x=alt.X("share:Q", axis=alt.Axis(format="%"), title="share of supply"),
         color=alt.Color("kind:N", scale=alt.Scale(domain=["wallet", "contract (not counted)", "exchange (not counted)"],

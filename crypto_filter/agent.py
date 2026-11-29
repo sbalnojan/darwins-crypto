@@ -145,27 +145,28 @@ class Agent:
         return self.client
 
     def reply(self, history: list[dict]) -> str:
+        """Tool loop on OpenAI's Responses API (newer models only allow function tools there)."""
         td = self._td()
         result = evaluate(td)
-        messages = [{"role": "system", "content": system_prompt(td, result)}] + history
+        instructions = system_prompt(td, result)
         client = self._client()
+        tools = [{"type": "function", "name": t["function"]["name"], "description": t["function"]["description"],
+                  "parameters": t["function"]["parameters"], "strict": False} for t in TOOLS]
         steps = []
+        resp = client.responses.create(model=self.model, instructions=instructions, input=history, tools=tools)
         for _ in range(MAX_TOOL_ROUNDS):
-            resp = client.chat.completions.create(model=self.model, messages=messages, tools=TOOLS)
-            msg = resp.choices[0].message
-            calls = getattr(msg, "tool_calls", None) or []
+            calls = [o for o in resp.output if getattr(o, "type", None) == "function_call"]
             if not calls:
-                return _with_trace(msg.content or "", steps)
-            messages.append({"role": "assistant", "content": msg.content or "",
-                             "tool_calls": [{"id": c.id, "type": "function",
-                                             "function": {"name": c.function.name, "arguments": c.function.arguments}}
-                                            for c in calls]})
+                return _with_trace(resp.output_text or "", steps)
+            outputs = []
             for c in calls:
-                args = json.loads(c.function.arguments or "{}")
-                out = self.call_tool(c.function.name, args)
-                steps.append({"tool": c.function.name, "args": args, "result": out[:300]})
+                args = json.loads(c.arguments or "{}")
+                out = self.call_tool(c.name, args)
+                steps.append({"tool": c.name, "args": args, "result": out[:300]})
                 self.trace.append(steps[-1])
-                messages.append({"role": "tool", "tool_call_id": c.id, "content": out})
+                outputs.append({"type": "function_call_output", "call_id": c.call_id, "output": out})
+            resp = client.responses.create(model=self.model, instructions=instructions, previous_response_id=resp.id,
+                                           input=outputs, tools=tools)
         return _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
 
     def __call__(self, messages, config=None) -> str:
