@@ -26,7 +26,7 @@ STYLE = """<style>
 .dc{font-family:'Inter',system-ui,sans-serif;color:#E6EDF3}
 .dc .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
 .dc .label{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8B98A9}
-.dc .card{background:linear-gradient(180deg,#0F141C,#0B0F15);border:1px solid #1E2633;border-radius:10px;padding:20px 22px}
+.dc.card,.dc .card{background:linear-gradient(180deg,#0F141C,#0B0F15);border:1px solid #1E2633;border-radius:10px;padding:20px 22px}
 .dc table{width:100%;border-collapse:collapse}
 .dc td,.dc th{padding:10px 12px;border-bottom:1px solid #1A212C;text-align:left;vertical-align:top;font-size:13.5px;color:#C9D3DE}
 .dc th{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6B7787;font-weight:500}
@@ -82,7 +82,7 @@ def _color(x) -> str:
 
 def section(n: int, title: str, sub: str = "") -> str:
     sub_html = f'<div style="color:#8B98A9;font-size:13.5px;margin-top:6px">{escape(sub)}</div>' if sub else ""
-    return (STYLE + f'<div class="dc" style="margin:18px 0 4px"><div class="label">{n:02d} ·</div>'
+    return (STYLE + f'<div class="dc" style="margin:18px 0 4px"><div class="label" style="color:#22D3EE">{n:02d}</div>'
             f'<div style="font-family:\'Space Grotesk\',Inter,sans-serif;font-size:22px;font-weight:600;letter-spacing:-.01em">'
             f'{escape(title)}</div>{sub_html}</div>')
 

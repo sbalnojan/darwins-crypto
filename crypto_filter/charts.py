@@ -56,7 +56,7 @@ def supply(td: TokenData) -> alt.Chart:
                                    color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
                                                       stops=[alt.GradientStop(color="rgba(34,211,238,0)", offset=0),
                                                              alt.GradientStop(color="rgba(34,211,238,0.25)", offset=1)])).encode(
-        x=alt.X("week:T", title=None), y=alt.Y("supply:Q", title="tokens", scale=alt.Scale(zero=False), axis=alt.Axis(format="~s")),
+        x=alt.X("week:T", title=None), y=alt.Y("supply:Q", title="tokens", scale=alt.Scale(zero=False), axis=alt.Axis(format="~s", labelExpr="replace(datum.label, 'G', 'B')")),
         tooltip=["week:T", "supply:Q", "minted:Q", "burned:Q"],
     ).properties(title="Supply · mints minus burns", width="container", height=210)
     return _style(chart)
