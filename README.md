@@ -1,13 +1,13 @@
 # Crypto investing like Darwin · part 1
 
-I'm trying Pulak Prasad's way of investing (*What I Learned About Investing from Darwin*, with some Howard Marks) on crypto tokens: first rule out everything I shouldn't own, then judge what's left on quality and price. This repo is a marimo notebook that does that for one token at a time. The numbers come from Dune; the judgment calls come from LLM judges with a fixed rubric. At the bottom there's a chat with an agent that knows the philosophy and the numbers, and can run more Dune queries.
+I'm trying a crypto version of my investing philosophy, based loosely on the investment philosophies of Pulak Prasad & Howard Marks: first rule out everything I shouldn't own, then judge what's left on quality and price. This repo is a marimo notebook that does that for one token at a time. The numbers come from Dune; the judgment calls come from LLM judges with a fixed rubric. The notebook ends in a chat with an agent that knows the philosophy and the numbers, and can run more analytics queries (via Dune.com).
 
 A screening tool for my own judgment, not investment advice.
 
 ## How it works
 
 1. **Pick a token**, or fetch a new one from Dune by chain and contract address.
-2. **Level 1:** nine exclusions, including a long-term foundation check by three LLM judges. One fail excludes the token for 13 weeks.
+2. **Level 1:** nine exclusions, including a long-term foundation check by three LLM judges. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
 3. **Level 2:** quality the Prasad way: six LLM judges, one question each, assembled into a score out of 100.
 4. **Level 3:** fair price; that's exclusion 5.
 5. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
@@ -18,7 +18,12 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 
 ## Run it
 
-Open the repo in GitHub Codespaces. Add `OPENAI_API_KEY` and, when you have one, `DUNE_API_KEY` as Codespaces secrets. Then:
+Open the repo in GitHub Codespaces. It needs two keys, both set as [Codespaces secrets](https://github.com/settings/codespaces) with access to this repo:
+
+- **`DUNE_API_KEY`**: the notebook needs somewhere to pull on-chain analytics from, and I've chosen [Dune](https://dune.com). Create an API key in your Dune team settings (the API needs a paid plan or Dune's trial).
+- **`OPENAI_API_KEY`**: for the LLM judges and the agent at the bottom of the notebook.
+
+Codespaces reads secrets when it starts, so restart the Codespace after adding one. Then:
 
 ```
 marimo run notebooks/darwin.py     # use it as an app
