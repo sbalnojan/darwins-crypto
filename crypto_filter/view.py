@@ -6,6 +6,7 @@ as well as hue, so they still read for colour-blind viewers.
 
 from __future__ import annotations
 
+import re
 from html import escape
 
 from .data import TokenData
@@ -194,14 +195,29 @@ def _verdict_tag(v: str) -> str:
     return chip({"pass": PASS, "fail": FAIL, "unknown": MISSING}[v]).replace("MISSING → SKIP", "UNKNOWN")
 
 
+_MD_LINK = re.compile(r"\(?\[([^\]]+)\]\((https?://[^)\s]+)\)\)?")
+
+
+def _linkify(text: str) -> str:
+    """Escape a judge's text, turning its markdown links into short links without tracking parameters."""
+    out, last = [], 0
+    for m in _MD_LINK.finditer(text):
+        out.append(escape(text[last:m.start()]))
+        url = re.sub(r"[?&]utm_[^&]+", "", m.group(2))
+        out.append(f'<a href="{escape(url)}" target="_blank">{escape(m.group(1))} ↗</a>')
+        last = m.end()
+    out.append(escape(text[last:]))
+    return "".join(out)
+
+
 def _judge_row(name: str, mark: str, j: dict) -> str:
     ev = j.get("evidence") or []
-    ev_html = "".join(f'<li>{escape(e)}</li>' for e in ev[:4])
+    ev_html = "".join(f'<li>{_linkify(e)}</li>' for e in ev[:4])
     ev_block = (f'<details style="margin-top:6px"><summary class="mono" style="color:#6B7787;font-size:11px;cursor:pointer">'
                 f'evidence ({len(ev)}) · confidence {escape(j.get("confidence", "?"))}</summary>'
                 f'<ul style="margin:6px 0 0;padding-left:18px;color:#8B98A9;font-size:12px">{ev_html}</ul></details>') if ev else ""
     return (f'<tr><td style="width:24%">{escape(name)}</td><td style="width:18%">{mark}</td>'
-            f'<td><div style="color:#C9D3DE;font-size:13px;line-height:1.5">{escape(j.get("reason", ""))}</div>{ev_block}</td></tr>')
+            f'<td><div style="color:#C9D3DE;font-size:13px;line-height:1.5">{_linkify(j.get("reason", ""))}</div>{ev_block}</td></tr>')
 
 
 def judges_panel(td: TokenData, result: Result) -> str:

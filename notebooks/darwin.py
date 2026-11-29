@@ -109,10 +109,11 @@ def _(EXCLUDED, mo, os, registers, result, td, view):
 
 
 @app.cell
-def _(folder, judges, judge_btn, mo, result, set_refresh, td):
+def _(folder, judges, judge_btn, mo, picker, result, set_pick, set_refresh, td):
     mo.stop(not judge_btn.value)
     with mo.status.spinner(title="Nine judges at work…"):
         judges.run(folder, td.meta, result.facts)
+    set_pick(picker.value)  # stay on this token after the refresh
     set_refresh(lambda n: n + 1)
     return
 
