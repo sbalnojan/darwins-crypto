@@ -51,7 +51,7 @@ VERDICT = {
     ELIGIBLE: (CYAN, "ELIGIBLE", "on v1 checks"),
     EXCLUDED: (AMBER, "EXCLUDED", ""),
     SKIPPED: (SLATE, "SKIPPED", "missing data"),
-    NOT_ELIGIBLE: (SLATE, "NOT ELIGIBLE", "no exclusion, no strength yet"),
+    NOT_ELIGIBLE: (SLATE, "NOT ELIGIBLE", "no exclusion, quality too low"),
 }
 
 
@@ -89,12 +89,13 @@ def section(n: int, title: str, sub: str = "") -> str:
 
 def hero() -> str:
     return STYLE + """<div class="dc" style="padding:28px 0 8px">
-<div class="label" style="color:#22D3EE">darwin's crypto filter · on-chain data by dune</div>
-<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:10px">
-One token in. <span style="color:#22D3EE">One verdict out.</span></div>
+<div class="label" style="color:#22D3EE">sven balnojan</div>
+<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:10px">
+Crypto investing like Darwin <span style="color:#8B98A9;font-weight:500">· part 1</span></div>
 <div style="color:#8B98A9;font-size:15px;line-height:1.55;margin-top:10px;max-width:760px">
-Eliminate first, then look for demonstrated strength at a fair price. Every number comes from on-chain data.
-A screening tool for my own judgment, not investment advice.</div></div>"""
+I'm trying Pulak Prasad's way of investing on tokens: first rule out everything I shouldn't own, then judge what's left
+on quality and price. The numbers come from Dune; the judgment calls come from LLM judges with a fixed rubric.
+Not investment advice.</div></div>"""
 
 
 def token_card(td: TokenData, result: Result) -> str:
@@ -111,7 +112,8 @@ def token_card(td: TokenData, result: Result) -> str:
     stats = [
         ("price", _usd(f.get("price")), "#E6EDF3"),
         ("12 months", _pct(f.get("ret_52w")), _color(f.get("ret_52w"))),
-        ("13 weeks", _pct(f.get("ret_13w")), _color(f.get("ret_13w"))),
+        ("quality", "—" if f.get("quality_score") is None else f"{f['quality_score']}/100",
+         MUTED if f.get("quality_score") is None else (CYAN if f["quality_score"] >= 60 else AMBER)),
         ("dex vol / day", _usd(f.get("dex_volume_30d_avg")), "#E6EDF3"),
         ("top-10 wallets", "—" if f.get("top10_share") is None else f"{f['top10_share'] * 100:.1f}%", "#E6EDF3"),
         ("history", f"{f.get('history_weeks', 0)} wk", "#E6EDF3"),
@@ -162,18 +164,65 @@ def counts(checks: list[Check]) -> str:
 def verdict(result: Result) -> str:
     color, word, _ = VERDICT[result.verdict]
     if result.verdict == ELIGIBLE:
-        title, body = "Eligible on v1 checks", ("No exclusion failed and all four trend rules pass. That earns a closer look, "
-                                                "not a buy. Checks marked not in v1 haven't run yet.")
+        title, body = "Eligible on v1 checks", ("Nothing ruled it out, and the judges see high quality. That earns a closer "
+                                                "look, not a buy. Checks marked not in v1 haven't run yet.")
     elif result.verdict == EXCLUDED:
         title, body = f"Excluded until {result.until}", ("No consideration for 13 weeks; the clock restarts if a condition comes back. "
                                                          "A great score elsewhere doesn't make up for this.")
     elif result.verdict == SKIPPED:
         title, body = "Skipped: missing data", "Missing or ambiguous data means skip."
     else:
-        title, body = "Not eligible", "No exclusion failed, but it doesn't show demonstrated strength yet. Look again next week."
+        title, body = "Not eligible", "Nothing ruled it out, but the quality isn't there. Not excluded, so it can be judged again later."
     reasons = "".join(f'<li class="mono" style="font-size:12.5px;color:#C9D3DE;margin:4px 0">{escape(r)}</li>' for r in result.reasons)
     reasons_html = f'<ul style="margin:12px 0 0;padding-left:18px">{reasons}</ul>' if reasons else ""
     return STYLE + f"""<div class="dc card" style="border-left:3px solid {color};box-shadow:0 0 40px {color}10">
 <div class="label" style="color:{color}">verdict · {word.lower()}</div>
 <div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:600;margin-top:6px">{escape(title)}</div>
 <div style="color:#8B98A9;font-size:14px;margin-top:6px;line-height:1.5">{escape(body)}</div>{reasons_html}</div>"""
+
+
+def _dots(score) -> str:
+    if score is None:
+        return '<span class="mono" style="color:#8B98A9">unknown</span>'
+    color = AMBER if score <= 1 else CYAN
+    on = f'<span style="color:{color}">●</span>' * score
+    off = '<span style="color:#2A3444">●</span>' * (5 - score)
+    return f'<span class="mono" style="letter-spacing:3px;font-size:13px">{on}{off}</span>'
+
+
+def _verdict_tag(v: str) -> str:
+    return chip({"pass": PASS, "fail": FAIL, "unknown": MISSING}[v]).replace("MISSING → SKIP", "UNKNOWN")
+
+
+def _judge_row(name: str, mark: str, j: dict) -> str:
+    ev = j.get("evidence") or []
+    ev_html = "".join(f'<li>{escape(e)}</li>' for e in ev[:4])
+    ev_block = (f'<details style="margin-top:6px"><summary class="mono" style="color:#6B7787;font-size:11px;cursor:pointer">'
+                f'evidence ({len(ev)}) · confidence {escape(j.get("confidence", "?"))}</summary>'
+                f'<ul style="margin:6px 0 0;padding-left:18px;color:#8B98A9;font-size:12px">{ev_html}</ul></details>') if ev else ""
+    return (f'<tr><td style="width:24%">{escape(name)}</td><td style="width:18%">{mark}</td>'
+            f'<td><div style="color:#C9D3DE;font-size:13px;line-height:1.5">{escape(j.get("reason", ""))}</div>{ev_block}</td></tr>')
+
+
+def judges_panel(td: TokenData, result: Result) -> str:
+    j = td.judgments
+    if not j:
+        return STYLE + ('<div class="dc card" style="color:#8B98A9;font-size:14px">The LLM judges haven\'t run for this token yet. '
+                        'Until they do, exclusion 9 and the quality score count as missing data, so the token is skipped.</div>')
+    q = next(c for c in result.quality if c.id == "quality")
+    score = result.facts.get("quality_score")
+    color = CYAN if q.status == PASS else AMBER if q.status == FAIL else SLATE
+    sample = ' · <span style="color:#FBBF24">fictional sample judgments</span>' if td.is_sample else ""
+    head = (f'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px">'
+            f'<div><div class="label">quality score · six judges</div>'
+            f'<div class="mono" style="font-size:40px;font-weight:700;color:{color};line-height:1.1">{"—" if score is None else score}'
+            f'<span style="font-size:16px;color:#6B7787">/100</span></div></div>'
+            f'<div style="text-align:right">{chip(q.status)}<div style="color:#8B98A9;font-size:12px;margin-top:6px">'
+            f'pass: ≥ 60 and no criterion ≤ 1</div></div></div>')
+    qrows = "".join(_judge_row(x["name"], _dots(x.get("score")), x) for x in j.get("quality", []))
+    frows = "".join(_judge_row(x["name"], _verdict_tag(x["verdict"]), x) for x in j.get("foundation", []))
+    meta = (f'<div class="mono" style="color:#6B7787;font-size:11px;margin-top:10px">judged by {escape(j.get("model", "?"))}'
+            f'{" with web search" if j.get("web_search") else ""} · {escape(str(j.get("at", ""))[:16].replace("T", " "))} UTC{sample}</div>')
+    return STYLE + (f'<div class="dc card">{head}<table><tbody>{qrows}</tbody></table>'
+                    f'<div class="label" style="margin:18px 0 4px">long-term foundation · exclusion 9 · three judges</div>'
+                    f'<table><tbody>{frows}</tbody></table>{meta}</div>')

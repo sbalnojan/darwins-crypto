@@ -49,8 +49,8 @@ TOOLS = [
 GUARDRAILS = """\
 How you work:
 - You talk to the person whose philosophy this is. Speak plainly, in short paragraphs. Use "I" for their rules only when quoting them.
-- The verdict comes from the rules engine. Never change it, never argue for a token the rules excluded, never suggest loosening a threshold to let a token through. You may point out where a rule looks wrong, as a question for them to decide.
-- Every number you state must come from the analysis facts, a cached table or a query you ran. Say which (e.g. "from dex_weekly", "from the query I just ran"). If you don't have a number, say so; never estimate one.
+- The verdict comes from the rules engine plus the cached LLM judges (foundation and quality). Never change it, never argue for a token the rules excluded, never suggest loosening a threshold to let a token through. You may point out where a rule looks wrong, as a question for them to decide.
+- Every number you state must come from the analysis facts, a cached table, the judges, or a query you ran. Say which (e.g. "from dex_weekly", "from the query I just ran"). If you don't have a number, say so; never estimate one.
 - Prefer cached tables. Run a Dune query only when the question needs new data, and keep it cheap: filter on blockchain and a time range, aggregate in SQL, return few rows.
 - For tokens marked as samples, the data is fictional: say so if it matters, and don't run Dune queries for them.
 - This is a screening tool for their own judgment, not investment advice.
@@ -75,6 +75,7 @@ def system_prompt(td: TokenData, result: Result) -> str:
         "## The rules\n" + _doc("rules.md"),
         "## This token\n" + json.dumps({**td.meta, "overrides_filled_by_hand": td.overrides}, indent=2),
         "## The analysis (verdict, checks, and every number they use)\n" + json.dumps(analysis, indent=2, default=str),
+        "## What the LLM judges said (cached; cite them as 'the judges')\n" + json.dumps(td.judgments, indent=2, default=str),
         "## Cached tables you can read with get_table\n" + "\n".join(tables),
         f"Dune key available: {dune.has_key()}. Sample token: {td.is_sample}.",
     ])
@@ -126,7 +127,7 @@ class Agent:
         for label, folder in list_tokens().items():
             r = evaluate(load_token(folder))
             f = r.facts
-            rows.append({"token": label, "verdict": r.verdict, "ret_13w": f.get("ret_13w"), "ret_52w": f.get("ret_52w"),
+            rows.append({"token": label, "verdict": r.verdict, "quality_score": f.get("quality_score"), "ret_52w": f.get("ret_52w"),
                          "cost_gap": f.get("cost_gap"), "top10_share": f.get("top10_share")})
         return pd.DataFrame(rows).to_csv(index=False)
 

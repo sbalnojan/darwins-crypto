@@ -1,0 +1,99 @@
+{
+  "model": "fictional sample",
+  "web_search": false,
+  "at": "2026-11-29T00:00:00+00:00",
+  "foundation": [
+    {
+      "id": "idea",
+      "name": "Foundational idea",
+      "verdict": "fail",
+      "reason": "A narrative token: no product needs it.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "verdict": "unknown",
+      "reason": "Anonymous team, no record either way.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "organisation",
+      "name": "Organisation",
+      "verdict": "fail",
+      "reason": "No organisation; funded by its own token sales.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "quality": [
+    {
+      "id": "advantage",
+      "name": "Durable advantage",
+      "score": 0,
+      "reason": "Nothing a copy couldn't replace.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "economics",
+      "name": "Real economics",
+      "score": 0,
+      "reason": "No revenue.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "no_debt",
+      "name": "No leverage",
+      "score": 2,
+      "reason": "No borrowing, but the treasury is its own token.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "stewards",
+      "name": "Aligned, honest stewards",
+      "score": 1,
+      "reason": "Insiders sold into the rally.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "slow_change",
+      "name": "Slow-changing core",
+      "score": null,
+      "reason": "Too new to tell.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "spread",
+      "name": "Spread-out dependencies",
+      "score": 1,
+      "reason": "One market maker provides most liquidity.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

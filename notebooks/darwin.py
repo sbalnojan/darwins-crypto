@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.26.0"
-app = marimo.App(width="medium", app_title="Darwin's crypto filter", css_file="darwin.css")
+app = marimo.App(width="medium", app_title="Crypto investing like Darwin · part 1", css_file="darwin.css")
 
 
 @app.cell
@@ -13,11 +13,12 @@ def _():
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-    from crypto_filter import charts, dune, registers, view
+    from crypto_filter import charts, dune, judges, registers, view
     from crypto_filter.agent import Agent
     from crypto_filter.data import list_tokens, load_token
     from crypto_filter.rules import EXCLUDED, evaluate
-    return (Agent, EXCLUDED, charts, dune, evaluate, list_tokens, load_token, mo, registers, view)
+    import os
+    return (Agent, EXCLUDED, charts, dune, evaluate, judges, list_tokens, load_token, mo, os, registers, view)
 
 
 @app.cell
@@ -88,17 +89,31 @@ def _(mo, result, view):
 
 
 @app.cell
-def _(EXCLUDED, mo, registers, result, td, view):
+def _(EXCLUDED, mo, os, registers, result, td, view):
     if result.verdict == EXCLUDED and not td.is_sample:
         registers.record_exclusion(td.symbol, td.meta.get("chain", ""), td.meta.get("address", ""), result.as_of, result.until, result.reasons)
-    _sub = ("Excluded at Level 1, so quality isn't scored; shown for reference." if result.verdict == EXCLUDED
-            else "Demonstrated strength. The fair-price guardrail is exclusion 5.")
+    judge_btn = mo.ui.run_button(label="Run LLM judges (9 calls)" if not td.judgments else "Run LLM judges again",
+                                 disabled=td.is_sample or not os.environ.get("OPENAI_API_KEY"))
+    _note = ("Sample token: its judgments are fictional and fixed." if td.is_sample else
+             "Each criterion is its own LLM call with its own rubric (with web search). Results are cached with the token.")
     mo.vstack([
-        mo.Html(view.section(3, "Quality", _sub)),
-        mo.Html(view.checks_table(result.quality, with_threshold=False)),
+        mo.Html(view.section(3, "Quality, the Prasad way",
+                             "Six judges score what numbers can't: advantage, economics, leverage, stewards, pace of change, "
+                             "dependencies. Three more judge the long-term foundation (exclusion 9).")),
+        mo.Html(view.judges_panel(td, result)),
+        mo.hstack([judge_btn, mo.md(f"_{_note}_")], justify="start", align="center"),
         mo.Html(view.section(4, "Verdict")),
         mo.Html(view.verdict(result)),
     ])
+    return (judge_btn,)
+
+
+@app.cell
+def _(folder, judges, judge_btn, mo, result, set_refresh, td):
+    mo.stop(not judge_btn.value)
+    with mo.status.spinner(title="Nine judges at work…"):
+        judges.run(folder, td.meta, result.facts)
+    set_refresh(lambda n: n + 1)
     return
 
 

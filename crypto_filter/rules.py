@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, asdict
 from datetime import date, timedelta
-from statistics import mean, median, pstdev
-
-import math
+from statistics import mean
 
 import pandas as pd
 
 from .config import EXCLUSION_WEEKS, T
 from .data import TokenData
+from .judges import FOUNDATION, quality_score
 
 PASS, FAIL, MISSING, NOT_IN_V1 = "PASS", "FAIL", "MISSING", "NOT IN V1"
 
@@ -107,23 +106,11 @@ def facts(td: TokenData) -> dict:
     f["history_weeks"] = len(p)
     if p:
         f["price"] = p[-1]
-    for n, key in ((13, "ret_13w"), (26, "ret_26w"), (52, "ret_52w")):
+    for n, key in ((52, "ret_52w"),):
         if len(p) > n:
             f[key] = p[-1] / p[-1 - n] - 1
     if len(p) >= T["ma_long_weeks"]:
         f["ma_40w"] = mean(p[-T["ma_long_weeks"]:])
-    if len(p) >= T["ma_short_weeks"]:
-        f["ma_13w"] = mean(p[-T["ma_short_weeks"]:])
-
-    # volatility: rolling 4-week std of weekly log returns, now vs. its 1-year median
-    w = T["vol_window_weeks"]
-    if len(p) >= 30:
-        r = [math.log(p[i] / p[i - 1]) for i in range(1, len(p))]
-        roll = [pstdev(r[i - w:i]) for i in range(w, len(r) + 1)]
-        last_year = roll[-52:]
-        med = median(last_year)
-        if med > 0:
-            f["vol_ratio"] = roll[-1] / med
 
     s = _weekly_supply(td)
     if s is not None:
@@ -194,11 +181,11 @@ def level1(td: TokenData, f: dict) -> list[Check]:
 
     # 2 · structural downtrend
     if f["history_weeks"] <= T["history_weeks"]:
-        checks.append(Check("2", "Structural downtrend", MISSING,
+        checks.append(Check("2", "No turnarounds", MISSING,
                             f"only {f['history_weeks']} weeks of price history", "needs 52 weeks"))
     else:
         bad = f["ret_52w"] <= 0 or f["price"] < f["ma_40w"]
-        checks.append(Check("2", "Structural downtrend", FAIL if bad else PASS,
+        checks.append(Check("2", "No turnarounds", FAIL if bad else PASS,
                             f"12-month {_pct(f['ret_52w'])}; price {_usd(f['price'])} vs 40-week MA {_usd(f['ma_40w'])}",
                             "> 0 and above MA"))
 
@@ -209,21 +196,12 @@ def level1(td: TokenData, f: dict) -> list[Check]:
     checks.append(Check("3", "Dilution overhang", NOT_IN_V1, info[0] if info else "—", "≤ 10% unlocking in 13 weeks"))
 
     # 4 · erratic supply policy
-    parts, vals = [], []
     if f.get("unscheduled_26w") is None:
-        parts.append(MISSING)
-        vals.append("no supply data")
+        checks.append(Check("4", "Erratic supply policy", MISSING, "no supply data", "≤ 5% in 26 weeks"))
     else:
-        parts.append(FAIL if f["unscheduled_26w"] > T["unscheduled_26w_max"] else PASS)
-        vals.append(f"unscheduled mints/burns {_share(f['unscheduled_26w'])} of supply in 26 weeks")
-    if "vol_ratio" not in f:
-        parts.append(MISSING)
-        vals.append("too little price history for the volatility rule")
-    else:
-        parts.append(FAIL if f["vol_ratio"] > T["vol_spike_max"] else PASS)
-        vals.append(f"weekly vol {f['vol_ratio']:.1f}× its 1-year median")
-    checks.append(Check("4", "Erratic supply policy", _combine(parts), "; ".join(vals), "≤ 5%; ≤ 2×",
-                        ["Issuance-schedule changes by governance are not checked in v1."]))
+        checks.append(Check("4", "Erratic supply policy", FAIL if f["unscheduled_26w"] > T["unscheduled_26w_max"] else PASS,
+                            f"unscheduled mints/burns {_share(f['unscheduled_26w'])} of supply in 26 weeks", "≤ 5% in 26 weeks",
+                            ["Issuance-schedule changes by governance are not checked in v1."]))
 
     # 5 · overheated
     if "cost_gap" not in f:
@@ -268,32 +246,41 @@ def level1(td: TokenData, f: dict) -> list[Check]:
         checks.append(Check("8", "Insufficient liquidity", FAIL if bad else PASS,
                             f"30-day avg DEX volume {_usd(f['dex_volume_30d_avg'])} a day; {f['traders_30d_avg']:.0f} unique traders a day",
                             "≥ $1M; ≥ 500"))
+
+    # 9 · long-term foundation (LLM judges)
+    found = (td.judgments or {}).get("foundation")
+    if not found:
+        checks.append(Check("9", "Long-term foundation", MISSING, "LLM judges haven't run for this token yet",
+                            "idea, people, organisation"))
+    else:
+        verdicts = {j["id"]: j["verdict"] for j in found}
+        parts = [FAIL if v == "fail" else MISSING if v == "unknown" else PASS for v in verdicts.values()]
+        names = {c["id"]: c["name"].lower() for c in FOUNDATION}
+        value = "; ".join(f"{names.get(k, k)}: {v}" for k, v in verdicts.items())
+        notes = [f"{j['name']}: {j['reason']}" for j in found if j["verdict"] != "pass"]
+        checks.append(Check("9", "Long-term foundation", _combine(parts), value, "all three pass", notes))
     return checks
 
 
-def level2(f: dict) -> list[Check]:
-    out = []
-    rows = [
-        ("q1", "12-month return > 0", "ret_52w", lambda: f["ret_52w"] > 0, lambda: _pct(f["ret_52w"])),
-        ("q2", "Above 40-week MA", "ma_40w", lambda: f["price"] > f["ma_40w"],
-         lambda: f"{_usd(f['price'])} vs {_usd(f['ma_40w'])}"),
-        ("q3", "13-week return > 0", "ret_13w", lambda: f["ret_13w"] > 0, lambda: _pct(f["ret_13w"])),
-        ("q4", "Above 13-week SMA", "ma_13w", lambda: f["price"] > f["ma_13w"],
-         lambda: f"{_usd(f['price'])} vs {_usd(f['ma_13w'])}"),
-    ]
-    for cid, name, key, test, show in rows:
-        if key not in f or "price" not in f:
-            out.append(Check(cid, name, MISSING, "not enough history", ""))
-        else:
-            out.append(Check(cid, name, PASS if test() else FAIL, show(), ""))
-    return out
+def level2(td: TokenData) -> tuple[list[Check], dict]:
+    """Prasad's quality: six LLM-judged criteria assembled into one score."""
+    q = quality_score(td.judgments)
+    rows = []
+    for j in (td.judgments or {}).get("quality", []):
+        sc = j.get("score")
+        status = MISSING if sc is None else FAIL if sc <= 1 else PASS
+        rows.append(Check(j["id"], j["name"], status, f"{'?' if sc is None else sc}/5 · {j.get('reason', '')}", ""))
+    rows.append(Check("quality", "Quality score", q["status"],
+                      f"{q['score']}/100 · {q['why']}" if q["score"] is not None else q["why"], "≥ 60, no criterion ≤ 1"))
+    return rows, q
 
 
 def evaluate(td: TokenData, today: date | None = None) -> Result:
     today = today or date.today()
     f = facts(td)
     l1 = level1(td, f)
-    l2 = level2(f)
+    l2, q = level2(td)
+    f["quality_score"] = q["score"]
     fails = [c for c in l1 if c.status == FAIL]
     missing = [c for c in l1 if c.status == MISSING]
     if fails:
@@ -303,9 +290,10 @@ def evaluate(td: TokenData, today: date | None = None) -> Result:
     elif missing:
         verdict, until = SKIPPED, None
         reasons = [f"{c.id} · {c.name}: {c.value}" for c in missing]
-    elif all(c.status == PASS for c in l2):
+    elif q["status"] == MISSING:
+        verdict, until, reasons = SKIPPED, None, [f"Quality: {q['why']}"]
+    elif q["status"] == PASS:
         verdict, until, reasons = ELIGIBLE, None, []
     else:
-        verdict, until = NOT_ELIGIBLE, None
-        reasons = [f"{c.name}: {c.value}" for c in l2 if c.status != PASS]
+        verdict, until, reasons = NOT_ELIGIBLE, None, [f"Quality: {q['why']}"]
     return Result(td.symbol, today.isoformat(), l1, l2, verdict, until, reasons, f)

@@ -1,0 +1,99 @@
+{
+  "model": "fictional sample",
+  "web_search": false,
+  "at": "2026-11-29T00:00:00+00:00",
+  "foundation": [
+    {
+      "id": "idea",
+      "name": "Foundational idea",
+      "verdict": "pass",
+      "reason": "A DEX: swapping tokens is a lasting need, and the token governs fees.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "verdict": "pass",
+      "reason": "Named founders who have run the protocol since launch.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "organisation",
+      "name": "Organisation",
+      "verdict": "pass",
+      "reason": "A foundation with several years of runway in stablecoins.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "quality": [
+    {
+      "id": "advantage",
+      "name": "Durable advantage",
+      "score": 4,
+      "reason": "Deepest liquidity on its chain; integrations make it hard to replace.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "economics",
+      "name": "Real economics",
+      "score": 4,
+      "reason": "Steady swap fees from real users, well above emissions.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "no_debt",
+      "name": "No leverage",
+      "score": 4,
+      "reason": "No borrowing; treasury mostly in stablecoins.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "stewards",
+      "name": "Aligned, honest stewards",
+      "score": 3,
+      "reason": "No red flags, but a short record of governance votes.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "slow_change",
+      "name": "Slow-changing core",
+      "score": 3,
+      "reason": "Same core product, two major version upgrades.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "spread",
+      "name": "Spread-out dependencies",
+      "score": 4,
+      "reason": "Volume spread across many pairs and aggregators.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

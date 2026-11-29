@@ -62,9 +62,20 @@ def _holders(named: list[tuple[str, float, str | None, bool, bool]], tail: list[
     return pd.DataFrame(rows)
 
 
-def _write(sym: str, meta: dict, overrides: dict, tables: dict[str, pd.DataFrame]) -> None:
+def _judgments(foundation: dict[str, tuple[str, str]], quality: dict[str, tuple[int | None, str]]) -> dict:
+    """Fictional judge results in the same shape judges.run() writes."""
+    from .judges import FOUNDATION, QUALITY
+    f = [{"id": c["id"], "name": c["name"], "verdict": foundation[c["id"]][0], "reason": foundation[c["id"]][1],
+          "evidence": ["fictional sample"], "confidence": "medium"} for c in FOUNDATION]
+    q = [{"id": c["id"], "name": c["name"], "score": quality[c["id"]][0], "reason": quality[c["id"]][1],
+          "evidence": ["fictional sample"], "confidence": "medium"} for c in QUALITY]
+    return {"model": "fictional sample", "web_search": False, "at": "2026-11-29T00:00:00+00:00", "foundation": f, "quality": q}
+
+
+def _write(sym: str, meta: dict, overrides: dict, tables: dict[str, pd.DataFrame], judgments: dict) -> None:
     d = SAMPLES / sym
     d.mkdir(parents=True, exist_ok=True)
+    (d / "judgments.json").write_text(json.dumps(judgments, indent=2) + "\n")
     (d / "meta.json").write_text(json.dumps({"symbol": sym, "sample": True, **meta}, indent=2) + "\n")
     (d / "overrides.json").write_text(json.dumps(overrides, indent=2) + "\n")
     for name, df in tables.items():
@@ -87,7 +98,16 @@ def main() -> None:
             "holders_top": _holders([("0xtreasury", 0.098, None, True, True), ("0xexchange", 0.061, "Big Exchange", False, False),
                                      ("0xvesting", 0.030, None, True, False)],
                                     [0.024, 0.019, 0.018, 0.016, 0.015, 0.013, 0.012, 0.011, 0.010, 0.009, 0.008]),
-            "contract_events": empty_events})
+            "contract_events": empty_events},
+           _judgments({"idea": ("pass", "A DEX: swapping tokens is a lasting need, and the token governs fees."),
+                       "people": ("pass", "Named founders who have run the protocol since launch."),
+                       "organisation": ("pass", "A foundation with several years of runway in stablecoins.")},
+                      {"advantage": (4, "Deepest liquidity on its chain; integrations make it hard to replace."),
+                       "economics": (4, "Steady swap fees from real users, well above emissions."),
+                       "no_debt": (4, "No borrowing; treasury mostly in stablecoins."),
+                       "stewards": (3, "No red flags, but a short record of governance votes."),
+                       "slow_change": (3, "Same core product, two major version upgrades."),
+                       "spread": (4, "Volume spread across many pairs and aggregators.")}))
 
     # NEWT: a 5-month-old launch, up 300%. Excluded.
     n = 21
@@ -100,9 +120,16 @@ def main() -> None:
             "dex_weekly": wk, "dex_daily_30d": dd,
             "holders_top": _holders([("0xexchange", 0.05, "Big Exchange", False, False)],
                                     [0.14, 0.11, 0.08, 0.06, 0.05, 0.05, 0.04, 0.03, 0.03, 0.02]),
-            "contract_events": empty_events})
+            "contract_events": empty_events},
+           _judgments({"idea": ("fail", "A narrative token: no product needs it."),
+                       "people": ("unknown", "Anonymous team, no record either way."),
+                       "organisation": ("fail", "No organisation; funded by its own token sales.")},
+                      {"advantage": (0, "Nothing a copy couldn't replace."), "economics": (0, "No revenue."),
+                       "no_debt": (2, "No borrowing, but the treasury is its own token."),
+                       "stewards": (1, "Insiders sold into the rally."), "slow_change": (None, "Too new to tell."),
+                       "spread": (1, "One market maker provides most liquidity.")}))
 
-    # SLOWX: an older lending token. No exclusion, but it fails the quality checks after a pullback.
+    # SLOWX: an older lending token. Nothing rules it out, but its economics are a weak link.
     n = 70
     p = _path([(0, 3.0), (60, 4.5), (65, 5.4), (70, 4.7)], n, 0.025, rng)
     wk, dd = _dex(p, 2_500_000, 0.10, 900, rng)
@@ -113,7 +140,15 @@ def main() -> None:
             "dex_weekly": wk, "dex_daily_30d": dd,
             "holders_top": _holders([("0xexchange", 0.08, "Big Exchange", False, False)],
                                     [0.05, 0.04, 0.035, 0.03, 0.03, 0.025, 0.025, 0.02, 0.02, 0.015]),
-            "contract_events": empty_events})
+            "contract_events": empty_events},
+           _judgments({"idea": ("pass", "Lending is a lasting need, and the token governs risk parameters."),
+                       "people": ("pass", "A known team with years of shipping."),
+                       "organisation": ("pass", "A small company with a few years of runway.")},
+                      {"advantage": (2, "Several near-identical lending markets compete for the same deposits."),
+                       "economics": (1, "Most yield comes from token incentives, not interest paid by borrowers."),
+                       "no_debt": (3, "No protocol debt, but depositors are partly recursive borrowers."),
+                       "stewards": (3, "No red flags."), "slow_change": (4, "Same lending product for years."),
+                       "spread": (2, "Two large depositors supply much of the liquidity.")}))
 
 
 if __name__ == "__main__":

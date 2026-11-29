@@ -13,7 +13,7 @@ EXCLUSIONS_CSV = DATA / "exclusions.csv"
 EXCLUSION_WEEKS = 13
 
 T = {
-    # 2 · structural downtrend
+    # 2 · no turnarounds (structural downtrend)
     "history_weeks": 52,
     "ma_long_weeks": 40,
     # 3 · dilution overhang (v2)
@@ -21,8 +21,6 @@ T = {
     # 4 · erratic supply policy
     "jump_week_min": 0.01,  # a week whose mint/burn is > 1% of supply counts as unscheduled
     "unscheduled_26w_max": 0.05,
-    "vol_window_weeks": 4,
-    "vol_spike_max": 2.0,
     # 5 · overheated
     "cost_gap_max": 0.75,
     # 6 · pegs and control
@@ -30,6 +28,4 @@ T = {
     # 8 · liquidity
     "dex_volume_min": 1_000_000,
     "unique_traders_min": 500,
-    # level 2
-    "ma_short_weeks": 13,
 }

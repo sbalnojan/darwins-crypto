@@ -23,6 +23,7 @@ class TokenData:
     meta: dict
     overrides: dict
     tables: dict[str, pd.DataFrame | None] = field(default_factory=dict)
+    judgments: dict | None = None  # cached LLM judges, see judges.py
 
     @property
     def symbol(self) -> str:
@@ -47,7 +48,9 @@ def load_token(folder: Path) -> TokenData:
         tables[name] = _read(p, EMPTY_COLUMNS.get(name)) if p.exists() else None
     for extra in sorted(folder.glob("agent_*.csv")):
         tables[extra.stem] = _read(extra)
-    return TokenData(folder=folder, meta=meta, overrides=overrides, tables=tables)
+    jp = folder / "judgments.json"
+    judgments = json.loads(jp.read_text()) if jp.exists() else None
+    return TokenData(folder=folder, meta=meta, overrides=overrides, tables=tables, judgments=judgments)
 
 
 # Columns for queries that can legitimately return no rows (e.g. a token that never paused anyone).

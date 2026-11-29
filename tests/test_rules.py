@@ -24,13 +24,32 @@ def test_newt_is_excluded_for_13_weeks():
     assert r.verdict == EXCLUDED
     assert r.until == "2027-02-28"
     assert status(r, "2") == MISSING  # 21 weeks of history
-    assert {c.id for c in r.checks if c.status == FAIL} == {"4", "5", "6"}
+    assert {c.id for c in r.checks if c.status == FAIL} == {"4", "5", "6", "9"}
 
 
 def test_slowx_passes_exclusions_but_not_quality():
     r = evaluate(load_token(SAMPLES / "SLOWX"), TODAY)
     assert r.verdict == NOT_ELIGIBLE
-    assert status(r, "q4") == FAIL
+    assert status(r, "economics") == FAIL  # a weak link sinks quality even with a decent average
+    assert status(r, "quality") == FAIL
+
+
+def test_ammx_quality_score():
+    r = evaluate(load_token(SAMPLES / "AMMX"), TODAY)
+    assert r.facts["quality_score"] == 73 and status(r, "quality") == PASS
+
+
+def test_no_judgments_means_skip():
+    td = load_token(SAMPLES / "AMMX")
+    td.judgments = None
+    r = evaluate(td, TODAY)
+    assert status(r, "9") == MISSING and r.verdict == SKIPPED
+
+
+def test_unknown_foundation_means_skip():
+    td = load_token(SAMPLES / "AMMX")
+    td.judgments["foundation"][1]["verdict"] = "unknown"
+    assert evaluate(td, TODAY).verdict == SKIPPED
 
 
 def test_missing_data_means_skip(tmp_path):

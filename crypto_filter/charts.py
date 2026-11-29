@@ -34,15 +34,14 @@ def price(td: TokenData) -> alt.Chart:
         return _empty("Price")
     d = df.sort_values("week").copy()
     d["week"] = pd.to_datetime(d["week"])
-    d["MA 13w"] = d["price_usd"].rolling(T["ma_short_weeks"]).mean()
     d["MA 40w"] = d["price_usd"].rolling(T["ma_long_weeks"]).mean()
-    long = d.melt("week", ["price_usd", "MA 13w", "MA 40w"], var_name="series", value_name="usd").dropna()
+    long = d.melt("week", ["price_usd", "MA 40w"], var_name="series", value_name="usd").dropna()
     long["series"] = long["series"].replace({"price_usd": "Price"})
     chart = alt.Chart(long).mark_line(strokeWidth=2).encode(
         x=alt.X("week:T", title=None), y=alt.Y("usd:Q", title="USD"),
-        color=alt.Color("series:N", scale=alt.Scale(domain=["Price", "MA 13w", "MA 40w"], range=[BLUE, ORANGE, GREY]), title=None),
+        color=alt.Color("series:N", scale=alt.Scale(domain=["Price", "MA 40w"], range=[BLUE, GREY]), title=None),
         strokeDash=alt.condition("datum.series == 'MA 40w'", alt.value([5, 4]), alt.value([1, 0])),
-    ).properties(title=f"Price · {len(d)} weeks · 13w and 40w averages", width="container", height=210)
+    ).properties(title=f"Price · {len(d)} weeks · 40-week average", width="container", height=210)
     return _style(chart)
 
 
