@@ -53,6 +53,8 @@ def holders(td: TokenData) -> alt.Chart:
     d["kind"] = "wallet"
     d.loc[d["is_contract"].astype(bool), "kind"] = "contract (not counted)"
     d.loc[d["exchange"].notna(), "kind"] = "exchange (not counted)"
+    from .rules import BURN_ADDRESSES
+    d = d[~d["address"].astype(str).str.lower().isin(BURN_ADDRESSES)]
     d = d.sort_values("share", ascending=False).head(15)
     a = d["address"].astype(str)
     d["label"] = (a.str[:6] + "…" + a.str[-4:]).where(a.str.len() > 12, a)
