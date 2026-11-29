@@ -21,7 +21,12 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 
 ## Run it
 
-Open in GitHub Codespaces. Set `DUNE_API_KEY` and `OPENAI_API_KEY` as Codespaces secrets, then:
+Open the repo in GitHub Codespaces. It needs two keys, both set as [Codespaces secrets](https://github.com/settings/codespaces) with access to this repo:
+
+- **`DUNE_API_KEY`**: the notebook needs somewhere to pull on-chain analytics from, and I've chosen [Dune](https://dune.com). Create an API key in your Dune team settings (the API needs a paid plan or Dune's trial).
+- **`OPENAI_API_KEY`**: for the agent at the bottom of the notebook.
+
+Codespaces reads secrets when it starts, so restart the Codespace after adding one. Then:
 
 ```
 marimo edit notebooks/crypto_filter.py
