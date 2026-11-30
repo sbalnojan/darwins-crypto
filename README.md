@@ -57,6 +57,14 @@ Without a Dune key the notebook runs on three **fictional sample tokens** in `da
 
 Tests: `pytest`.
 
+## Talk it through in Claude Desktop
+
+1. **Repo as context.** Make a project in Claude. In its project knowledge, click **+** → **GitHub**, pick this repo, and select `docs/`, `analyses/` and this README. After merging a new analysis, click **Sync**.
+2. **Dune.** Go to **Customize → Connectors → Add custom connector**. Name it `Dune`, URL `https://api.dune.com/mcp/v1` (no trailing slash). Click **Connect**, sign in to Dune and pick the team. Queries use that team's credits.
+3. **Ask.** For example: "Read the latest UNI analysis. Have the top holders kept sending UNI to exchanges since then? Check on Dune."
+
+The GitHub integration only reads files on a branch, so an analysis shows up once its PR is merged.
+
 ## Layout
 
 ```
