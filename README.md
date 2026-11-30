@@ -1,21 +1,18 @@
-# darwins-crypto
+# Crypto investing like Darwin · part 1
 
-One token in, one verdict out.
-
-A marimo notebook that judges a single crypto token with my investing philosophy: eliminate first, then buy demonstrated strength at a fair price (based loosely on the investment philosophies of Pulak Prasad & Howard Marks). The notebook ends in a chat with an agent that knows the philosophy and the numbers, and can run more analytics queries (via Dune.com).
+I'm trying a crypto version of my investing philosophy, based loosely on the investment philosophies of Pulak Prasad & Howard Marks: first rule out everything I shouldn't own, then judge what's left on quality and price. This repo is a marimo notebook that does that for one token at a time. The numbers come from Dune; the judgment calls come from LLM judges with a fixed rubric. The notebook ends in a chat with an agent that knows the philosophy and the numbers, and can run more analytics queries (via Dune.com).
 
 A screening tool for my own judgment, not investment advice.
 
 ## How it works
 
-1. Enter a token and chain.
-2. Saved DuneSQL queries fetch their data (cached, so reruns cost no credits).
-3. Level 1: eight exclusions. One failure excludes it for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
-4. Levels 2–3: trend and fair-price checks.
-5. Verdict: eligible, excluded until a date, or skipped.
-6. Charts.
-7. My own probability call, saved to `calls.csv`.
-8. Agent chat.
+1. **Pick a token**, or fetch a new one from Dune by chain and contract address.
+2. **Level 1:** nine exclusions. Numbers from Dune; facts that aren't on-chain (unlocks, admin keys, hacks…) from web lookups by an LLM; a long-term foundation check by three LLM judges. Each row gets a plain sentence saying what it means for this token. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
+3. **Level 2:** quality the Prasad way: six LLM judges, one question each, assembled into a score out of 100.
+4. **Level 3:** fair price; that's exclusion 5.
+5. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
+6. **Charts:** price with its 40-week average, supply, holders, DEX volume.
+7. **Agent:** "Let's talk about it" at the bottom; reads the cached tables and the answers, and runs Dune queries.
 
 Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs/philosophy.md).
 
@@ -24,14 +21,32 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 Open the repo in GitHub Codespaces. It needs two keys, both set as [Codespaces secrets](https://github.com/settings/codespaces) with access to this repo:
 
 - **`DUNE_API_KEY`**: the notebook needs somewhere to pull on-chain analytics from, and I've chosen [Dune](https://dune.com). Create an API key in your Dune team settings (the API needs a paid plan or Dune's trial).
-- **`OPENAI_API_KEY`**: for the agent at the bottom of the notebook.
+- **`OPENAI_API_KEY`**: for the LLM judges and the agent at the bottom of the notebook.
 
 Codespaces reads secrets when it starts, so restart the Codespace after adding one. Then:
 
 ```
-marimo edit notebooks/crypto_filter.py
+marimo run notebooks/darwin.py     # use it as an app
+marimo edit notebooks/darwin.py    # change it
 ```
 
-## Status
+Without a Dune key the notebook runs on three **fictional sample tokens** in `data/samples/`, with fictional lookups, answers and sentences, one for each path through the rules: AMMX (eligible), NEWT (excluded) and SLOWX (not eligible: a weak link in its economics).
 
-Scaffold only. The notebook comes next.
+Tests: `pytest`.
+
+## Layout
+
+```
+notebooks/darwin.py        the notebook
+crypto_filter/rules.py     the rules from docs/rules.md, as code
+crypto_filter/judges.py    the LLM judges: one call per criterion, cached as judgments.json
+crypto_filter/lookups.py   web lookups for facts that aren't on-chain, cached as lookups.json
+crypto_filter/explain.py   one plain sentence per exclusion, cached as explanations.json
+crypto_filter/agent.py     the chat agent and its tools
+crypto_filter/dune.py      runs queries/ against Dune, caches results, logs credits
+queries/*.sql              one DuneSQL query per table the rules use
+data/samples/              fictional sample tokens
+data/cache/                tokens fetched from Dune (one folder each, with overrides.json for facts filled in by hand)
+data/exclusions.csv        tokens currently excluded, and until when
+data/credits.csv           Dune credits used per query
+```

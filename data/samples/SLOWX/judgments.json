@@ -1,0 +1,99 @@
+{
+  "model": "fictional sample",
+  "web_search": false,
+  "at": "2026-11-29T00:00:00+00:00",
+  "foundation": [
+    {
+      "id": "idea",
+      "name": "Foundational idea",
+      "verdict": "pass",
+      "reason": "Lending is a lasting need, and the token governs risk parameters.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "verdict": "pass",
+      "reason": "A known team with years of shipping.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "organisation",
+      "name": "Organisation",
+      "verdict": "pass",
+      "reason": "A small company with a few years of runway.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "quality": [
+    {
+      "id": "advantage",
+      "name": "Durable advantage",
+      "score": 2,
+      "reason": "Several near-identical lending markets compete for the same deposits.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "economics",
+      "name": "Real economics",
+      "score": 1,
+      "reason": "Most yield comes from token incentives, not interest paid by borrowers.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "no_debt",
+      "name": "No leverage",
+      "score": 3,
+      "reason": "No protocol debt, but depositors are partly recursive borrowers.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "stewards",
+      "name": "Aligned, honest stewards",
+      "score": 3,
+      "reason": "No red flags.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "slow_change",
+      "name": "Slow-changing core",
+      "score": 4,
+      "reason": "Same lending product for years.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "spread",
+      "name": "Spread-out dependencies",
+      "score": 2,
+      "reason": "Two large depositors supply much of the liquidity.",
+      "evidence": [
+        "fictional sample"
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

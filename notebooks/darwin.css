@@ -1,0 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+/* Plain near-black page. */
+body, #root, #App, .mathjax_ignore.bg-background {
+  background: #090C10 !important;
+}
+
+/* No grey panel behind each cell in the app view. */
+.marimo-cell.published {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* marimo's own widgets in the same palette, square corners */
+select, input[type="text"], textarea {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  background: #0D1117 !important;
+  border: 1px solid #232B37 !important;
+  border-radius: 2px !important;
+  color: #E6EDF3 !important;
+}
+button { font-family: "Inter", system-ui, sans-serif; border-radius: 2px !important; }
+
+html { scroll-behavior: smooth; }

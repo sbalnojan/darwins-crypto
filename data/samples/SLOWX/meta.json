@@ -1,0 +1,7 @@
+{
+  "symbol": "SLOWX",
+  "sample": true,
+  "name": "Fictional lending token",
+  "chain": "ethereum",
+  "address": "0xc0de000000000000000000000000000000000003"
+}

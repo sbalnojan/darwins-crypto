@@ -1,0 +1,51 @@
+{
+  "model": "fictional sample",
+  "at": "2026-11-29T00:00:00+00:00",
+  "checks": {
+    "1": {
+      "status": "PASS",
+      "value": "never paused, blacklisted or froze anyone; can't pause, freeze or blacklist; no exploit in the last 26 weeks",
+      "sentence": "Nobody can freeze or pause AMMX, it has never been used that way, and there was no hack this half-year, so I could always get out."
+    },
+    "2": {
+      "status": "PASS",
+      "value": "12-month +50.2%; price $8.20 vs 40-week MA $6.99",
+      "sentence": "It's up 50% over the year and above its 40-week average, so I wouldn't be betting on a turnaround."
+    },
+    "3": {
+      "status": "PASS",
+      "value": "1.8% of supply unlocks in the next 13 weeks; treasury sold 0.0% of supply in 13 weeks",
+      "sentence": "Only 1.8% of supply unlocks in the next 13 weeks and the treasury isn't selling, so no wave of new tokens is coming."
+    },
+    "4": {
+      "status": "PASS",
+      "value": "unscheduled mints/burns 0.0% of supply in 26 weeks; 0 issuance-schedule changes in 26 weeks",
+      "sentence": "No surprise mints or burns and no changes to the issuance schedule in 26 weeks; the supply rules are stable."
+    },
+    "5": {
+      "status": "PASS",
+      "value": "price +55.0% vs 52-week DEX average price $5.29",
+      "sentence": "The price is 55% above what DEX traders paid on average this year: above cost, but not overheated."
+    },
+    "6": {
+      "status": "PASS",
+      "value": "admin or minter behind a timelock; top-10 wallets hold 14.7% (excl. exchanges, contracts)",
+      "sentence": "It's not a peg, admin changes sit behind a timelock, and the ten biggest wallets hold under 15%, so no small group controls it."
+    },
+    "7": {
+      "status": "PASS",
+      "value": "supply +2.1% over 52 weeks (net of burns), minus 1.2% paid to holders = +0.9%",
+      "sentence": "Supply grew 2.1% this year and about 1.2% flows back to holders, so holding it costs almost nothing."
+    },
+    "8": {
+      "status": "PASS",
+      "value": "30-day avg DEX volume $13.9M a day; 2432 unique traders a day",
+      "sentence": "Around $14M trades on DEXs every day across 2,400 traders, enough to get in and out easily."
+    },
+    "9": {
+      "status": "PASS",
+      "value": "foundational idea: pass; people: pass; organisation: pass",
+      "sentence": "There is a lasting idea, named people and a funded foundation behind it, so it has a long-term basis."
+    }
+  }
+}

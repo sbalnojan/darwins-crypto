@@ -4,3 +4,4 @@ openai
 pandas
 altair
 python-dotenv
+pytest
