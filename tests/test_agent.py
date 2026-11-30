@@ -11,8 +11,9 @@ from crypto_filter.rules import evaluate
 
 
 def final(gen):
-    """The agent streams progress; the last value is the answer."""
-    return list(gen)[-1]
+    """What the chat shows: marimo appends the chunks."""
+    return "".join(gen)
+
 
 
 class FakeClient:
@@ -44,7 +45,8 @@ def test_system_prompt_has_philosophy_rules_and_verdict():
 def test_tool_loop_reads_a_cached_table():
     client = FakeClient("get_table", {"name": "holders_top", "last_rows": 3})
     out = final(Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Who holds it?")]))
-    assert out.startswith("Done. Tool said: address,share")
+    assert out.startswith("_Reading the cached holders_top table_")
+    assert "\n\nDone. Tool said: address,share" in out
     assert "Tools used (1)" in out
     assert client.calls[1]["previous"] == "r1"
     assert client.calls[1]["input"][0]["type"] == "function_call_output"
@@ -79,3 +81,10 @@ def test_history_from_before_a_token_switch_is_dropped():
     old = [NS(role="user", content="about AMMX"), NS(role="assistant", content="AMMX answer")]
     final(Agent(SAMPLES / "NEWT", client=client)(old + [NS(role="user", content="about NEWT")]))
     assert client.calls[0]["input"] == [{"role": "user", "content": "about NEWT"}]
+
+
+def test_chat_chunks_are_append_only():
+    client = FakeClient("get_table", {"name": "holders_top"})
+    chunks = list(Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Who holds it?")]))
+    assert chunks[0].startswith("_Reading the cached holders_top table")
+    assert "Thinking" not in "".join(chunks)

@@ -147,9 +147,10 @@ class Agent:
         return self.client
 
     def stream(self, history: list[dict]):
-        """Tool loop on OpenAI's Responses API. Yields progress while it works, then the final answer.
+        """Tool loop on OpenAI's Responses API.
 
-        Streaming keeps the chat responsive (and the connection alive) during long Dune queries.
+        Yields ("step", text) for each tool call while it works, then ("answer", text) once.
+        Streaming the steps keeps the chat responsive (and the connection alive) during long Dune queries.
         """
         td = self._td()
         result = evaluate(td)
@@ -158,53 +159,55 @@ class Agent:
         tools = [{"type": "function", "name": t["function"]["name"], "description": t["function"]["description"],
                   "parameters": t["function"]["parameters"], "strict": False} for t in TOOLS]
         steps = []
-        yield "_Thinking…_"
         resp = client.responses.create(model=self.model, instructions=instructions, input=history, tools=tools)
         for _ in range(MAX_TOOL_ROUNDS):
             calls = [o for o in resp.output if getattr(o, "type", None) == "function_call"]
             if not calls:
-                yield _with_trace(resp.output_text or "", steps)
+                yield "answer", _with_trace(resp.output_text or "", steps)
                 return
             outputs = []
             for c in calls:
                 args = json.loads(c.arguments or "{}")
-                yield _progress(steps, c.name, args)
+                yield "step", _step(c.name, args)
                 out = self.call_tool(c.name, args)
                 steps.append({"tool": c.name, "args": args, "result": out[:300]})
                 self.trace.append(steps[-1])
                 outputs.append({"type": "function_call_output", "call_id": c.call_id, "output": out})
-            yield _progress(steps, None, None)
             resp = client.responses.create(model=self.model, instructions=instructions, previous_response_id=resp.id,
                                            input=outputs, tools=tools)
-        yield _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
+        yield "answer", _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
 
     def reply(self, history: list[dict]) -> str:
         """The final answer only (used by tests and scripts)."""
-        last = ""
-        for last in self.stream(history):
-            pass
-        return last
+        return next(text for kind, text in self.stream(history) if kind == "answer")
 
     def __call__(self, messages, config=None):
+        """marimo's chat appends every yielded chunk, so this yields only new text: one line per tool call, then the answer."""
         msgs = [m for m in messages if m.role in ("user", "assistant")]
         # The chat UI keeps its history when you switch tokens. This agent only sees what was
         # said since it took over, so earlier talk about another token can't leak in.
         if self._first is None:
             self._first = max(len(msgs) - 1, 0)
         history = [{"role": m.role, "content": str(m.content)} for m in msgs[self._first:]]
+        stepped = False
         try:
-            yield from self.stream(history)
+            for kind, text in self.stream(history):
+                if kind == "step":
+                    stepped = True
+                    yield f"_{text}_  \n"
+                else:
+                    yield ("\n" if stepped else "") + text
         except Exception as e:
-            yield f"**The agent couldn't answer:** {type(e).__name__}: {e}"
+            yield ("\n\n" if stepped else "") + f"**The agent couldn't answer:** {type(e).__name__}: {e}"
 
 
-def _progress(steps: list[dict], name: str | None, args: dict | None) -> str:
-    done = [f"- {s['tool']}" for s in steps]
-    now = {"run_dune_query": "Running a Dune query…", "get_table": "Reading a cached table…",
-           "search_dune_tables": "Looking up Dune tables…", "compare_tokens": "Comparing tokens…"}.get(name, "Thinking…")
-    if name == "run_dune_query" and args:
-        now = f"Running a Dune query: {args.get('purpose', '')}…"
-    return "\n".join(done + [f"_{now}_"])
+def _step(name: str, args: dict) -> str:
+    if name == "run_dune_query":
+        return f"Running a Dune query: {args.get('purpose', '')}"
+    if name == "get_table":
+        return f"Reading the cached {args.get('name', args.get('table', ''))} table".replace("  ", " ")
+    return {"search_dune_tables": f"Looking up Dune tables for “{args.get('term', '')}”",
+            "compare_tokens": "Comparing the tokens I've looked at"}.get(name, name)
 
 
 def _with_trace(text: str, steps: list[dict]) -> str:
