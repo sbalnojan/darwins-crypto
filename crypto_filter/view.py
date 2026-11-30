@@ -25,6 +25,8 @@ EXPLORERS = {
 }
 
 STYLE = """<style>
+.dc-talk{display:inline-block;border:1px solid #155E6B;padding:7px 12px;border-radius:2px;font-size:12.5px;color:#67E8F9;text-decoration:none}
+.dc-talk:hover{background:#0E2A31}
 .dc{font-family:'Inter',system-ui,sans-serif;color:#E6EDF3}
 .dc .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
 .dc .label{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8B98A9}
@@ -138,7 +140,7 @@ def token_card(td: TokenData, result: Result) -> str:
 <div style="display:flex;gap:28px;flex-wrap:wrap">{stat_html}</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px">{tiles}</div>
 {f'<div>{reasons}</div>' if reasons else ''}
-<div><a href="#talk" class="mono" style="display:inline-block;border:1px solid #155E6B;padding:7px 12px;border-radius:2px;font-size:12.5px">Let's talk about it ↓</a></div>
+<div><a href="#talk" class="mono dc-talk">Let's talk about it ↓</a></div>
 </div>"""
 
 
