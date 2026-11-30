@@ -178,7 +178,7 @@ def repo_slug(root: Path = ROOT) -> str:
     return m.group(1)
 
 
-def pr_body(td: TokenData, result: Result, notes: str, path: str) -> str:
+def pr_body(td: TokenData, result: Result, notes: str, path: str, link: str | None = None) -> str:
     until = f" until {result.until}" if result.until else ""
     q = result.facts.get("quality_score")
     lines = [f"Due-diligence record for **{td.symbol}** ({td.meta.get('chain', '')}), as of {result.as_of}.", "",
@@ -186,7 +186,7 @@ def pr_body(td: TokenData, result: Result, notes: str, path: str) -> str:
     lines += [f"- {r}" for r in result.reasons]
     if notes.strip():
         lines += ["", "**My notes**", "", notes.strip()]
-    lines += ["", f"Full record: [`{path}/README.md`]({path}/README.md)"]
+    lines += ["", f"Full record: [`{path}/README.md`]({link or path + '/README.md'})"]
     return "\n".join(lines) + "\n"
 
 
@@ -207,7 +207,11 @@ def open_pr(td: TokenData, result: Result, notes: str = "", chat: list | None = 
         title = f"Analysis: {td.symbol} · {result.verdict.lower()}" + (f" until {result.until}" if result.until else "")
         _run(["git", "commit", "-q", "-m", f"{title}\n\nSaved from the notebook, as of {result.as_of}."], cwd=wt)
         _run(["git", "push", "-q", "-u", "origin", branch], cwd=wt)
-        body = pr_body(td, result, notes, rel)
+        try:
+            link = f"https://github.com/{repo_slug(root)}/blob/{branch}/{rel}/README.md"
+        except RuntimeError:
+            link = None
+        body = pr_body(td, result, notes, rel, link)
         url = (create_pr or _create_pr)(root, branch, title, body)
     finally:
         subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=root, capture_output=True)
