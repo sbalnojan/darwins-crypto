@@ -10,6 +10,11 @@ from crypto_filter.data import load_token
 from crypto_filter.rules import evaluate
 
 
+def final(gen):
+    """The agent streams progress; the last value is the answer."""
+    return list(gen)[-1]
+
+
 class FakeClient:
     """Stands in for OpenAI's Responses API: first call asks for a tool, second call answers."""
 
@@ -38,7 +43,7 @@ def test_system_prompt_has_philosophy_rules_and_verdict():
 
 def test_tool_loop_reads_a_cached_table():
     client = FakeClient("get_table", {"name": "holders_top", "last_rows": 3})
-    out = Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Who holds it?")])
+    out = final(Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Who holds it?")]))
     assert out.startswith("Done. Tool said: address,share")
     assert "Tools used (1)" in out
     assert client.calls[1]["previous"] == "r1"
@@ -47,7 +52,7 @@ def test_tool_loop_reads_a_cached_table():
 
 def test_no_dune_queries_for_samples():
     client = FakeClient("run_dune_query", {"sql": "select 1", "purpose": "test"})
-    out = Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Run something")])
+    out = final(Agent(SAMPLES / "AMMX", client=client)([NS(role="user", content="Run something")]))
     assert "fictional sample" in out
 
 
@@ -59,18 +64,18 @@ def test_offline_mode_is_reported(tmp_path, monkeypatch):
     meta["sample"] = False
     (real / "meta.json").write_text(json.dumps(meta))
     client = FakeClient("run_dune_query", {"sql": "select 1", "purpose": "test"})
-    out = Agent(real, client=client)([NS(role="user", content="Run something")])
+    out = final(Agent(real, client=client)([NS(role="user", content="Run something")]))
     assert "offline mode" in out
 
 
 def test_missing_openai_key_is_a_readable_message(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    out = Agent(SAMPLES / "AMMX")([NS(role="user", content="hi")])
+    out = final(Agent(SAMPLES / "AMMX")([NS(role="user", content="hi")]))
     assert "OPENAI_API_KEY is not set" in out
 
 
 def test_history_from_before_a_token_switch_is_dropped():
     client = FakeClient("get_table", {"name": "price_weekly", "last_rows": 1})
     old = [NS(role="user", content="about AMMX"), NS(role="assistant", content="AMMX answer")]
-    Agent(SAMPLES / "NEWT", client=client)(old + [NS(role="user", content="about NEWT")])
+    final(Agent(SAMPLES / "NEWT", client=client)(old + [NS(role="user", content="about NEWT")]))
     assert client.calls[0]["input"] == [{"role": "user", "content": "about NEWT"}]

@@ -146,8 +146,11 @@ class Agent:
             self.client = OpenAI()
         return self.client
 
-    def reply(self, history: list[dict]) -> str:
-        """Tool loop on OpenAI's Responses API (newer models only allow function tools there)."""
+    def stream(self, history: list[dict]):
+        """Tool loop on OpenAI's Responses API. Yields progress while it works, then the final answer.
+
+        Streaming keeps the chat responsive (and the connection alive) during long Dune queries.
+        """
         td = self._td()
         result = evaluate(td)
         instructions = system_prompt(td, result)
@@ -155,23 +158,34 @@ class Agent:
         tools = [{"type": "function", "name": t["function"]["name"], "description": t["function"]["description"],
                   "parameters": t["function"]["parameters"], "strict": False} for t in TOOLS]
         steps = []
+        yield "_Thinking…_"
         resp = client.responses.create(model=self.model, instructions=instructions, input=history, tools=tools)
         for _ in range(MAX_TOOL_ROUNDS):
             calls = [o for o in resp.output if getattr(o, "type", None) == "function_call"]
             if not calls:
-                return _with_trace(resp.output_text or "", steps)
+                yield _with_trace(resp.output_text or "", steps)
+                return
             outputs = []
             for c in calls:
                 args = json.loads(c.arguments or "{}")
+                yield _progress(steps, c.name, args)
                 out = self.call_tool(c.name, args)
                 steps.append({"tool": c.name, "args": args, "result": out[:300]})
                 self.trace.append(steps[-1])
                 outputs.append({"type": "function_call_output", "call_id": c.call_id, "output": out})
+            yield _progress(steps, None, None)
             resp = client.responses.create(model=self.model, instructions=instructions, previous_response_id=resp.id,
                                            input=outputs, tools=tools)
-        return _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
+        yield _with_trace("I stopped after several tool calls without a final answer. Try a narrower question.", steps)
 
-    def __call__(self, messages, config=None) -> str:
+    def reply(self, history: list[dict]) -> str:
+        """The final answer only (used by tests and scripts)."""
+        last = ""
+        for last in self.stream(history):
+            pass
+        return last
+
+    def __call__(self, messages, config=None):
         msgs = [m for m in messages if m.role in ("user", "assistant")]
         # The chat UI keeps its history when you switch tokens. This agent only sees what was
         # said since it took over, so earlier talk about another token can't leak in.
@@ -179,9 +193,18 @@ class Agent:
             self._first = max(len(msgs) - 1, 0)
         history = [{"role": m.role, "content": str(m.content)} for m in msgs[self._first:]]
         try:
-            return self.reply(history)
+            yield from self.stream(history)
         except Exception as e:
-            return f"**The agent couldn't answer:** {type(e).__name__}: {e}"
+            yield f"**The agent couldn't answer:** {type(e).__name__}: {e}"
+
+
+def _progress(steps: list[dict], name: str | None, args: dict | None) -> str:
+    done = [f"- {s['tool']}" for s in steps]
+    now = {"run_dune_query": "Running a Dune query…", "get_table": "Reading a cached table…",
+           "search_dune_tables": "Looking up Dune tables…", "compare_tokens": "Comparing tokens…"}.get(name, "Thinking…")
+    if name == "run_dune_query" and args:
+        now = f"Running a Dune query: {args.get('purpose', '')}…"
+    return "\n".join(done + [f"_{now}_"])
 
 
 def _with_trace(text: str, steps: list[dict]) -> str:

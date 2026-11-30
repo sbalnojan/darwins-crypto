@@ -1,33 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 
-/* A near-black ground with a faint block grid. */
-body, #root, #App {
-  background-color: #07090D !important;
-  background-image:
-    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px) !important;
-  background-size: 48px 48px !important;
+/* Plain near-black page. */
+body, #root, #App, .mathjax_ignore.bg-background {
+  background: #090C10 !important;
 }
 
-/* marimo's own widgets (dropdown, text inputs, buttons, chat) in the same palette */
-select, input[type="text"], textarea {
-  font-family: "JetBrains Mono", ui-monospace, monospace !important;
-  background: #0F141C !important;
-  border: 1px solid #2A3444 !important;
-  color: #E6EDF3 !important;
-}
-button { font-family: "Inter", system-ui, sans-serif; }
-
-/* Let the grid show through: no grey panel behind each cell in the app view. */
+/* No grey panel behind each cell in the app view. */
 .marimo-cell.published {
   background: transparent !important;
   box-shadow: none !important;
   border-color: transparent !important;
 }
-.mathjax_ignore.bg-background {
-  background-color: #07090D !important;
-  background-image:
-    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px) !important;
-  background-size: 48px 48px !important;
+
+/* marimo's own widgets in the same palette, square corners */
+select, input[type="text"], textarea {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  background: #0D1117 !important;
+  border: 1px solid #232B37 !important;
+  border-radius: 2px !important;
+  color: #E6EDF3 !important;
 }
+button { font-family: "Inter", system-ui, sans-serif; border-radius: 2px !important; }
+
+html { scroll-behavior: smooth; }

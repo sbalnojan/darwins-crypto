@@ -24,7 +24,7 @@ def test_newt_is_excluded_for_13_weeks():
     assert r.verdict == EXCLUDED
     assert r.until == "2027-02-28"
     assert status(r, "2") == MISSING  # 21 weeks of history
-    assert {c.id for c in r.checks if c.status == FAIL} == {"4", "5", "6", "9"}
+    assert {c.id for c in r.checks if c.status == FAIL} == {"3", "4", "5", "6", "9"}
 
 
 def test_slowx_passes_exclusions_but_not_quality():

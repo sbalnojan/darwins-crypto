@@ -7,22 +7,22 @@ The philosophy in [`philosophy.md`](philosophy.md), as checks the notebook can r
 - One FAIL in Level 1 excludes the token for 13 weeks. The clock restarts if the condition comes back.
 - Missing data means skip. A judge that answers "unknown" counts as missing.
 - A great score elsewhere never makes up for a failed exclusion.
-- A check that isn't built yet shows as info and never decides.
+- Facts that aren't on-chain come from web lookups: one LLM call with web search per fact, with sources. A value filled in by hand in a token's `overrides.json` wins over a lookup.
 - LLM judges answer one question each, with a fixed rubric, and their answers are cached with the token. The chat agent never changes a verdict.
 
 ## Level 1: the nine exclusions
 
-| # | Exclusion | Reject if (draft) | v1? |
+| # | Exclusion | Reject if (draft) | Data |
 |---|---|---|---|
-| 1 | Exit risk | Token can freeze, pause or blacklist; flows from sanctioned addresses; exploit or bridge hack in the last 26 weeks | Contract flags only |
-| 2 | No turnarounds | 12-month USD return ≤ 0, or price below its 40-week moving average. Under 52 weeks of history = missing = skip | Yes |
-| 3 | Dilution overhang | > 10% of circulating supply unlocks in the next 13 weeks, or treasury sold > 2% of supply in 13 weeks | v2 |
-| 4 | Erratic supply policy | Unscheduled mints/burns > 5% of supply in 26 weeks; 2+ issuance-schedule changes in 26 weeks | Mints/burns only |
-| 5 | Overheated | Price > 75% above its 52-week DEX volume-weighted average price (a stand-in for what holders paid). Tokens with fee revenue also: market cap / annual fees in the top quartile analyzed | Price vs. holders' cost only |
-| 6 | Pegs and control | Stablecoin, wrapped or bridged; mint authority or admin key without timelock; top-10 holders (excl. exchanges, contracts) > 40% | Yes |
-| 7 | Net dilution | Issuance minus what reaches holders (fees, buybacks, burns) > 10% a year | v2 |
-| 8 | Insufficient liquidity | 30-day average DEX volume < $1M a day, or < 500 unique traders a day | Yes |
-| 9 | No long-term foundation | Any of three LLM judges says fail: **foundational idea** (a real problem that will still matter in ten years, and the token is needed), **people** (identifiable, accountable, with a building track record), **organisation** (company, foundation or working DAO with years of runway) | Yes |
+| 1 | Exit risk | Token can freeze, pause or blacklist; exploit or bridge hack in the last 26 weeks | Dune (pause/blacklist events) + web lookup (can it freeze? exploits?) |
+| 2 | No turnarounds | 12-month USD return ≤ 0, or price below its 40-week moving average. Under 52 weeks of history = missing = skip | Dune |
+| 3 | Dilution overhang | > 10% of circulating supply unlocks in the next 13 weeks, or treasury sold > 2% of supply in 13 weeks | Web lookup |
+| 4 | Erratic supply policy | Unscheduled mints/burns > 5% of supply in 26 weeks; 2+ issuance-schedule changes in 26 weeks | Dune (mints, burns) + web lookup (schedule changes) |
+| 5 | Overheated | Price > 75% above its 52-week DEX volume-weighted average price (a stand-in for what holders paid). Market cap / annual fees is shown alongside | Dune; fees by web lookup |
+| 6 | Pegs and control | Stablecoin, wrapped or bridged; mint authority or admin key without timelock; top-10 holders (excl. exchanges, contracts) > 40% | Web lookup (peg, control) + Dune (holders) |
+| 7 | Net dilution | Supply growth over 52 weeks, net of burns, minus what flows back to holders (fee sharing, buybacks) > 10% a year | Dune (supply) + web lookup (holder payouts) |
+| 8 | Insufficient liquidity | 30-day average DEX volume < $1M a day, or < 500 unique traders a day | Dune |
+| 9 | No long-term foundation | Any of three LLM judges says fail: **foundational idea** (a real problem that will still matter in ten years, and the token is needed), **people** (identifiable, accountable, with a building track record), **organisation** (company, foundation or working DAO with years of runway) | LLM judges |
 
 Notes:
 

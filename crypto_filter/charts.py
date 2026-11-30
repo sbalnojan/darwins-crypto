@@ -18,7 +18,7 @@ def _style(chart: alt.Chart) -> alt.Chart:
             .configure_axis(labelColor="#8B98A9", titleColor="#8B98A9", gridColor="#1A212C", domainColor="#2A3444",
                             tickColor="#2A3444", labelFont="JetBrains Mono", titleFont="JetBrains Mono", labelFontSize=10,
                             titleFontSize=10, titleFontWeight="normal")
-            .configure_title(color="#E6EDF3", font="Space Grotesk", fontSize=14, fontWeight=600, anchor="start", offset=12)
+            .configure_title(color="#E6EDF3", font="Inter", fontSize=13, fontWeight=600, anchor="start", offset=12)
             .configure_legend(labelColor="#C9D3DE", titleColor="#8B98A9", labelFont="JetBrains Mono", labelFontSize=10,
                               orient="top", direction="horizontal"))
 
@@ -51,10 +51,7 @@ def supply(td: TokenData) -> alt.Chart:
     if d is None:
         return _empty("Supply")
     d = d.tail(70)
-    chart = alt.Chart(d).mark_area(interpolate="step-after", line={"color": BLUE, "strokeWidth": 2},
-                                   color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
-                                                      stops=[alt.GradientStop(color="rgba(34,211,238,0)", offset=0),
-                                                             alt.GradientStop(color="rgba(34,211,238,0.25)", offset=1)])).encode(
+    chart = alt.Chart(d).mark_line(interpolate="step-after", color=BLUE, strokeWidth=2).encode(
         x=alt.X("week:T", title=None), y=alt.Y("supply:Q", title="tokens", scale=alt.Scale(zero=False), axis=alt.Axis(format="~s", labelExpr="replace(datum.label, 'G', 'B')")),
         tooltip=["week:T", "supply:Q", "minted:Q", "burned:Q"],
     ).properties(title="Supply · mints minus burns", width="container", height=210)
@@ -74,7 +71,7 @@ def holders(td: TokenData) -> alt.Chart:
     d = d.sort_values("share", ascending=False).head(15)
     a = d["address"].astype(str)
     d["label"] = (a.str[:6] + "…" + a.str[-4:]).where(a.str.len() > 12, a)
-    bars = alt.Chart(d).mark_bar(cornerRadiusEnd=2).encode(
+    bars = alt.Chart(d).mark_bar().encode(
         y=alt.Y("label:N", sort="-x", title=None), x=alt.X("share:Q", axis=alt.Axis(format="%"), title="share of supply"),
         color=alt.Color("kind:N", scale=alt.Scale(domain=["wallet", "contract (not counted)", "exchange (not counted)"],
                                                    range=[BLUE, GREY, "#334155"]), title=None),
@@ -89,7 +86,7 @@ def dex(td: TokenData) -> alt.Chart:
     d = df.sort_values("week").tail(26).copy()
     d["week"] = pd.to_datetime(d["week"])
     d["per_day"] = d["volume_usd"] / 7
-    bars = alt.Chart(d).mark_bar(color=BLUE, opacity=0.85, cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
+    bars = alt.Chart(d).mark_bar(color=BLUE, opacity=0.85).encode(
         x=alt.X("week:T", title=None), y=alt.Y("per_day:Q", title="USD a day", axis=alt.Axis(format="$~s")), tooltip=["week:T", alt.Tooltip("per_day:Q", format="$,.0f")])
     rule = alt.Chart(pd.DataFrame({"y": [T["dex_volume_min"]]})).mark_rule(color=ORANGE, strokeDash=[4, 3]).encode(y="y:Q")
     return _style((bars + rule).properties(title="DEX volume / day · 26 weeks · amber = $1M floor", width="container", height=230))

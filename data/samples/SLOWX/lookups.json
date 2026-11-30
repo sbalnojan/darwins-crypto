@@ -1,0 +1,66 @@
+{
+  "model": "fictional sample",
+  "at": "2026-11-29T00:00:00+00:00",
+  "facts": {
+    "can_freeze": {
+      "exclusion": "1",
+      "value": false,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "exploit_last_26w": {
+      "exclusion": "1",
+      "value": false,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "unlocks_next_13w": {
+      "exclusion": "3",
+      "value": 0.0,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "treasury_sold_13w": {
+      "exclusion": "3",
+      "value": 0.0,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "issuance_changes_26w": {
+      "exclusion": "4",
+      "value": 0,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "control": {
+      "exclusion": "6",
+      "value": "none",
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "is_stablecoin": {
+      "exclusion": "6",
+      "value": false,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "is_wrapped": {
+      "exclusion": "6",
+      "value": false,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "annual_fees_usd": {
+      "exclusion": "5",
+      "value": 4200000,
+      "sources": [],
+      "note": "fictional sample"
+    },
+    "holder_yield": {
+      "exclusion": "7",
+      "value": 0.0,
+      "sources": [],
+      "note": "fictional sample"
+    }
+  }
+}

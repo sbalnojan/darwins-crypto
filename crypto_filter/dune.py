@@ -83,7 +83,7 @@ def fetch_token(chain: str, address: str, symbol: str | None = None, only: list[
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
     ov = folder / "overrides.json"
     if not ov.exists():
-        ov.write_text(json.dumps({"control": None, "is_stablecoin": False, "is_wrapped": False}, indent=2) + "\n")
+        ov.write_text(json.dumps({"_note": "Values filled in here override the web lookups, e.g. \"control\": \"timelock\"."}, indent=2) + "\n")
     spent: dict[str, float | None] = {}
     for name in only or TABLES:
         df, credits = run_sql(render(name, chain, address), label=f"{name} {chain}:{address[:10]}")

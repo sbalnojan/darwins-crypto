@@ -7,12 +7,12 @@ A screening tool for my own judgment, not investment advice.
 ## How it works
 
 1. **Pick a token**, or fetch a new one from Dune by chain and contract address.
-2. **Level 1:** nine exclusions, including a long-term foundation check by three LLM judges. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
+2. **Level 1:** nine exclusions. Numbers from Dune; facts that aren't on-chain (unlocks, admin keys, hacks…) from web lookups by an LLM; a long-term foundation check by three LLM judges. Each row gets a plain sentence saying what it means for this token. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
 3. **Level 2:** quality the Prasad way: six LLM judges, one question each, assembled into a score out of 100.
 4. **Level 3:** fair price; that's exclusion 5.
 5. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
 6. **Charts:** price with its 40-week average, supply, holders, DEX volume.
-7. **Agent:** asks and answers about this token; reads the cached tables and the judges, and runs Dune queries.
+7. **Agent:** "Let's talk about it" at the bottom; reads the cached tables and the answers, and runs Dune queries.
 
 Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs/philosophy.md).
 
@@ -30,7 +30,7 @@ marimo run notebooks/darwin.py     # use it as an app
 marimo edit notebooks/darwin.py    # change it
 ```
 
-Without a Dune key the notebook runs on three **fictional sample tokens** in `data/samples/`, with fictional judge results, one for each path through the rules: AMMX (eligible), NEWT (excluded) and SLOWX (not eligible: a weak link in its economics).
+Without a Dune key the notebook runs on three **fictional sample tokens** in `data/samples/`, with fictional lookups, answers and sentences, one for each path through the rules: AMMX (eligible), NEWT (excluded) and SLOWX (not eligible: a weak link in its economics).
 
 Tests: `pytest`.
 
@@ -40,6 +40,8 @@ Tests: `pytest`.
 notebooks/darwin.py        the notebook
 crypto_filter/rules.py     the rules from docs/rules.md, as code
 crypto_filter/judges.py    the LLM judges: one call per criterion, cached as judgments.json
+crypto_filter/lookups.py   web lookups for facts that aren't on-chain, cached as lookups.json
+crypto_filter/explain.py   one plain sentence per exclusion, cached as explanations.json
 crypto_filter/agent.py     the chat agent and its tools
 crypto_filter/dune.py      runs queries/ against Dune, caches results, logs credits
 queries/*.sql              one DuneSQL query per table the rules use

@@ -1,0 +1,51 @@
+{
+  "model": "fictional sample",
+  "at": "2026-11-29T00:00:00+00:00",
+  "checks": {
+    "1": {
+      "status": "PASS",
+      "value": "never paused, blacklisted or froze anyone; can't pause, freeze or blacklist; no exploit in the last 26 weeks",
+      "sentence": "Nobody can freeze NEWT and there was no hack, so getting out isn't the problem."
+    },
+    "2": {
+      "status": "MISSING",
+      "value": "only 21 weeks of price history",
+      "sentence": "With only 21 weeks of price history I can't tell a lasting trend from a launch spike, so this counts as missing."
+    },
+    "3": {
+      "status": "FAIL",
+      "value": "35.0% of supply unlocks in the next 13 weeks; treasury sold 3.0% of supply in 13 weeks",
+      "sentence": "A third of the supply unlocks before February and the treasury sold 3%, so a flood of new tokens is coming."
+    },
+    "4": {
+      "status": "FAIL",
+      "value": "unscheduled mints/burns 17.7% of supply in 26 weeks; 2 issuance-schedule changes in 26 weeks",
+      "sentence": "Two surprise mints added 18% to supply and the issuance schedule changed twice; the rules keep moving."
+    },
+    "5": {
+      "status": "FAIL",
+      "value": "price +315.1% vs 52-week DEX average price $0.24",
+      "sentence": "The price is 315% above what DEX traders paid on average, far into overheated territory."
+    },
+    "6": {
+      "status": "FAIL",
+      "value": "admin key or minter without a timelock; top-10 wallets hold 61.0% (excl. exchanges, contracts)",
+      "sentence": "One wallet can still mint without a timelock and ten wallets hold 61%, so a few people control it."
+    },
+    "7": {
+      "status": "MISSING",
+      "value": "no supply history to measure issuance",
+      "sentence": "There isn't a year of supply history yet, so I can't measure how fast holders are being diluted."
+    },
+    "8": {
+      "status": "PASS",
+      "value": "30-day avg DEX volume $3.0M a day; 1391 unique traders a day",
+      "sentence": "About $3M trades a day across 1,400 traders, enough liquidity to get in and out."
+    },
+    "9": {
+      "status": "FAIL",
+      "value": "foundational idea: fail; people: unknown; organisation: fail",
+      "sentence": "No lasting idea, an anonymous team and no organisation: nothing long-term stands behind it."
+    }
+  }
+}

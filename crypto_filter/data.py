@@ -24,6 +24,8 @@ class TokenData:
     overrides: dict
     tables: dict[str, pd.DataFrame | None] = field(default_factory=dict)
     judgments: dict | None = None  # cached LLM judges, see judges.py
+    lookups: dict | None = None  # cached web lookups, see lookups.py
+    explanations: dict | None = None  # cached plain-language sentences, see explain.py
 
     @property
     def symbol(self) -> str:
@@ -48,9 +50,13 @@ def load_token(folder: Path) -> TokenData:
         tables[name] = _read(p, EMPTY_COLUMNS.get(name)) if p.exists() else None
     for extra in sorted(folder.glob("agent_*.csv")):
         tables[extra.stem] = _read(extra)
-    jp = folder / "judgments.json"
-    judgments = json.loads(jp.read_text()) if jp.exists() else None
-    return TokenData(folder=folder, meta=meta, overrides=overrides, tables=tables, judgments=judgments)
+    def _json(name: str) -> dict | None:
+        f = folder / name
+        return json.loads(f.read_text()) if f.exists() else None
+
+    overrides = {k: v for k, v in overrides.items() if not k.startswith("_")}
+    return TokenData(folder=folder, meta=meta, overrides=overrides, tables=tables, judgments=_json("judgments.json"),
+                     lookups=_json("lookups.json"), explanations=_json("explanations.json"))
 
 
 # Columns for queries that can legitimately return no rows (e.g. a token that never paused anyone).

@@ -10,6 +10,7 @@ import pandas as pd
 
 from .config import EXCLUSION_WEEKS, T
 from .data import TokenData
+from . import lookups
 from .judges import FOUNDATION, quality_score
 
 PASS, FAIL, MISSING, NOT_IN_V1 = "PASS", "FAIL", "MISSING", "NOT IN V1"
@@ -157,29 +158,38 @@ def facts(td: TokenData) -> dict:
 
 
 def level1(td: TokenData, f: dict) -> list[Check]:
-    ov = td.overrides
+    ov = lookups.values(td.lookups, td.overrides)  # web lookups, with anything filled in by hand on top
     checks: list[Check] = []
 
+    def said(fid: str) -> list[str]:
+        """A note saying where a looked-up value came from."""
+        how = lookups.source(td.lookups, td.overrides, fid)
+        if how == "by hand":
+            return [f"{fid}: filled in by hand"]
+        fact = ((td.lookups or {}).get("facts") or {}).get(fid)
+        return [f"web lookup: {fact['note']}"] if how and fact.get("note") else []
+
     # 1 · exit risk
-    parts, notes = [], []
+    parts, vals, notes = [], [], []
     if "control_events" not in f:
         parts.append(MISSING)
-        notes.append("No contract-event data.")
-        value = "no data"
+        vals.append("no contract-event data")
     else:
         used = {k: v for k, v in f["control_events"].items() if v > 0}
         parts.append(FAIL if used else PASS)
-        value = "used: " + ", ".join(f"{k} ×{v}" for k, v in used.items()) if used else "no pause, blacklist or freeze events"
-    if ov.get("can_freeze") is True:
-        parts.append(FAIL)
-        notes.append("Marked by hand: the token can be frozen.")
-    if ov.get("exploit_last_26w") is True:
-        parts.append(FAIL)
-        notes.append("Marked by hand: exploit or bridge hack in the last 26 weeks.")
-    notes.append("v1 sees only pause/blacklist/freeze events that were actually emitted, not the ability to emit them.")
-    checks.append(Check("1", "Exit risk", _combine(parts), value, "none allowed", notes))
+        vals.append("has used: " + ", ".join(f"{k} ×{v}" for k, v in used.items()) if used else "never paused, blacklisted or froze anyone")
+    for fid, yes, no in (("can_freeze", "can pause, freeze or blacklist", "can't pause, freeze or blacklist"),
+                         ("exploit_last_26w", "exploited in the last 26 weeks", "no exploit in the last 26 weeks")):
+        if fid in ov:
+            parts.append(FAIL if ov[fid] else PASS)
+            vals.append(yes if ov[fid] else no)
+            notes += said(fid)
+        else:
+            parts.append(MISSING)
+            vals.append(f"{fid.replace('_', ' ')}: unknown")
+    checks.append(Check("1", "Exit risk", _combine(parts), "; ".join(vals), "none allowed", notes))
 
-    # 2 · structural downtrend
+    # 2 · no turnarounds (structural downtrend)
     if f["history_weeks"] <= T["history_weeks"]:
         checks.append(Check("2", "No turnarounds", MISSING,
                             f"only {f['history_weeks']} weeks of price history", "needs 52 weeks"))
@@ -189,54 +199,96 @@ def level1(td: TokenData, f: dict) -> list[Check]:
                             f"12-month {_pct(f['ret_52w'])}; price {_usd(f['price'])} vs 40-week MA {_usd(f['ma_40w'])}",
                             "> 0 and above MA"))
 
-    # 3 · dilution overhang (v2)
-    info = []
+    # 3 · dilution overhang
+    parts, vals, notes = [], [], []
     if "unlocks_next_13w" in ov:
-        info.append(f"Info, filled by hand: {_share(ov['unlocks_next_13w'])} of supply unlocks in the next 13 weeks.")
-    checks.append(Check("3", "Dilution overhang", NOT_IN_V1, info[0] if info else "—", "≤ 10% unlocking in 13 weeks"))
+        parts.append(FAIL if ov["unlocks_next_13w"] > T["unlock_13w_max"] else PASS)
+        vals.append(f"{_share(ov['unlocks_next_13w'])} of supply unlocks in the next 13 weeks")
+        notes += said("unlocks_next_13w")
+    else:
+        parts.append(MISSING)
+        vals.append("upcoming unlocks unknown")
+    if "treasury_sold_13w" in ov:
+        parts.append(FAIL if ov["treasury_sold_13w"] > T["treasury_sold_13w_max"] else PASS)
+        vals.append(f"treasury sold {_share(ov['treasury_sold_13w'])} of supply in 13 weeks")
+        notes += said("treasury_sold_13w")
+    else:
+        notes.append("Treasury sales unknown; not counted.")
+    checks.append(Check("3", "Dilution overhang", _combine(parts), "; ".join(vals), "≤ 10% unlocking; ≤ 2% sold", notes))
 
     # 4 · erratic supply policy
+    parts, vals, notes = [], [], []
     if f.get("unscheduled_26w") is None:
-        checks.append(Check("4", "Erratic supply policy", MISSING, "no supply data", "≤ 5% in 26 weeks"))
+        parts.append(MISSING)
+        vals.append("no supply data")
     else:
-        checks.append(Check("4", "Erratic supply policy", FAIL if f["unscheduled_26w"] > T["unscheduled_26w_max"] else PASS,
-                            f"unscheduled mints/burns {_share(f['unscheduled_26w'])} of supply in 26 weeks", "≤ 5% in 26 weeks",
-                            ["Issuance-schedule changes by governance are not checked in v1."]))
+        parts.append(FAIL if f["unscheduled_26w"] > T["unscheduled_26w_max"] else PASS)
+        vals.append(f"unscheduled mints/burns {_share(f['unscheduled_26w'])} of supply in 26 weeks")
+    if "issuance_changes_26w" in ov:
+        parts.append(FAIL if ov["issuance_changes_26w"] >= T["issuance_changes_max"] else PASS)
+        vals.append(f"{ov['issuance_changes_26w']} issuance-schedule changes in 26 weeks")
+        notes += said("issuance_changes_26w")
+    else:
+        notes.append("Issuance-schedule changes unknown; not counted.")
+    checks.append(Check("4", "Erratic supply policy", _combine(parts), "; ".join(vals), "≤ 5% minted/burned; < 2 changes", notes))
 
     # 5 · overheated
+    notes = []
+    if ov.get("annual_fees_usd") and f.get("price") and f.get("supply"):
+        f["market_cap"] = f["price"] * f["supply"]
+        f["mcap_to_fees"] = f["market_cap"] / ov["annual_fees_usd"]
+        notes.append(f"Info: market cap {_usd(f['market_cap'])} is {f['mcap_to_fees']:.0f}× its annual fees "
+                     f"({_usd(ov['annual_fees_usd'])}, {lookups.source(td.lookups, td.overrides, 'annual_fees_usd')}).")
     if "cost_gap" not in f:
-        checks.append(Check("5", "Overheated", MISSING, "no DEX trades to estimate what holders paid", "≤ +75%"))
+        checks.append(Check("5", "Overheated", MISSING, "no DEX trades to estimate what holders paid", "≤ +75%", notes))
     else:
         checks.append(Check("5", "Overheated", FAIL if f["cost_gap"] > T["cost_gap_max"] else PASS,
                             f"price {_pct(f['cost_gap'])} vs 52-week DEX average price {_usd(f['dex_vwap_52w'])}",
-                            "≤ +75%", ["Market cap / fees for tokens with fee revenue comes in v2."]))
+                            "≤ +75%", notes))
 
     # 6 · pegs and control
-    parts, vals = [], []
-    if ov.get("is_stablecoin") or ov.get("is_wrapped"):
-        parts.append(FAIL)
-        vals.append("stablecoin or wrapped/bridged token")
+    parts, vals, notes = [], [], []
+    for fid, label in (("is_stablecoin", "stablecoin"), ("is_wrapped", "wrapped or bridged")):
+        if fid in ov:
+            parts.append(FAIL if ov[fid] else PASS)
+            if ov[fid]:
+                vals.append(label)
+        else:
+            parts.append(MISSING)
+            vals.append(f"{label}: unknown")
     control = ov.get("control")
     if control is None:
         parts.append(MISSING)
-        vals.append("admin key / mint authority not filled in yet")
+        vals.append("who controls the contract: unknown")
     else:
         parts.append(FAIL if control == "unprotected" else PASS)
-        vals.append({"none": "no admin key or mint authority",
-                     "timelock": f"admin actions behind a {ov.get('timelock_hours', '?')}-hour timelock",
-                     "unprotected": "admin key or mint authority without a timelock"}.get(control, control))
+        vals.append({"none": "no admin key or minter",
+                     "timelock": "admin or minter behind a timelock",
+                     "unprotected": "admin key or minter without a timelock"}.get(control, control))
+        notes += said("control")
     if "top10_share" not in f:
         parts.append(MISSING)
         vals.append("no holder data")
     else:
         parts.append(FAIL if f["top10_share"] > T["top10_max"] else PASS)
-        vals.append(f"top-10 holders {_share(f['top10_share'])} (excl. exchanges, contracts)")
-    checks.append(Check("6", "Pegs and control", _combine(parts), "; ".join(vals), "no peg; timelock; ≤ 40%",
-                        ["Admin key and mint authority are filled in by hand in overrides.json."]))
+        vals.append(f"top-10 wallets hold {_share(f['top10_share'])} (excl. exchanges, contracts)")
+    checks.append(Check("6", "Pegs and control", _combine(parts), "; ".join(vals), "no peg; timelock; ≤ 40%", notes))
 
-    # 7 · net dilution (v2)
-    v = f"Info: supply {_pct(f['inflation_52w'])} over 52 weeks" if "inflation_52w" in f else "—"
-    checks.append(Check("7", "Net dilution", NOT_IN_V1, v, "≤ 10% a year"))
+    # 7 · net dilution
+    notes = []
+    if "inflation_52w" not in f:
+        checks.append(Check("7", "Net dilution", MISSING, "no supply history to measure issuance", "≤ 10% a year"))
+    else:
+        y = ov.get("holder_yield")
+        if y is None:
+            y = 0.0
+            notes.append("What flows back to holders apart from burns is unknown; counted as zero.")
+        else:
+            notes += said("holder_yield")
+        f["net_dilution"] = f["inflation_52w"] - y
+        checks.append(Check("7", "Net dilution", FAIL if f["net_dilution"] > T["net_dilution_max"] else PASS,
+                            f"supply {_pct(f['inflation_52w'])} over 52 weeks (net of burns), minus {_share(y)} paid to holders "
+                            f"= {_pct(f['net_dilution'])}", "≤ 10% a year", notes))
 
     # 8 · liquidity
     if "dex_volume_30d_avg" not in f:

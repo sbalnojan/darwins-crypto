@@ -1,0 +1,51 @@
+{
+  "model": "fictional sample",
+  "at": "2026-11-29T00:00:00+00:00",
+  "checks": {
+    "1": {
+      "status": "PASS",
+      "value": "never paused, blacklisted or froze anyone; can't pause, freeze or blacklist; no exploit in the last 26 weeks",
+      "sentence": "There's no way to freeze SLOWX, no history of it, and no recent hack."
+    },
+    "2": {
+      "status": "PASS",
+      "value": "12-month +38.3%; price $4.70 vs 40-week MA $4.31",
+      "sentence": "It's up 38% over the year and above its 40-week average, so it isn't a turnaround bet."
+    },
+    "3": {
+      "status": "PASS",
+      "value": "0.0% of supply unlocks in the next 13 weeks; treasury sold 0.0% of supply in 13 weeks",
+      "sentence": "Nothing unlocks in the next 13 weeks and the treasury isn't selling."
+    },
+    "4": {
+      "status": "PASS",
+      "value": "unscheduled mints/burns 0.0% of supply in 26 weeks; 0 issuance-schedule changes in 26 weeks",
+      "sentence": "No surprise mints or burns and no schedule changes in 26 weeks."
+    },
+    "5": {
+      "status": "PASS",
+      "value": "price +26.9% vs 52-week DEX average price $3.70",
+      "sentence": "The price is 27% above what DEX traders paid on average this year, well within a fair range."
+    },
+    "6": {
+      "status": "PASS",
+      "value": "no admin key or minter; top-10 wallets hold 29.0% (excl. exchanges, contracts)",
+      "sentence": "No admin key, no minter, not a peg, and the ten biggest wallets hold 29%, so no small group runs it."
+    },
+    "7": {
+      "status": "PASS",
+      "value": "supply +0.0% over 52 weeks (net of burns), minus 0.0% paid to holders = +0.0%",
+      "sentence": "Supply didn't grow this year, so holders aren't being diluted."
+    },
+    "8": {
+      "status": "PASS",
+      "value": "30-day avg DEX volume $2.5M a day; 887 unique traders a day",
+      "sentence": "About $2.5M trades a day across 900 traders, enough to get in and out."
+    },
+    "9": {
+      "status": "PASS",
+      "value": "foundational idea: pass; people: pass; organisation: pass",
+      "sentence": "A lasting idea, a known team and a funded company stand behind it."
+    }
+  }
+}
