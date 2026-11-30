@@ -21,7 +21,7 @@
   },
   "secrets": {
     "DUNE_API_KEY": {
-      "description": "Dune API key: where the notebook pulls on-chain analytics from (needs a paid plan or Dune's trial)",
+      "description": "Dune API key: where the notebook pulls onchain analytics from (needs a paid plan or Dune's trial)",
       "documentationUrl": "https://docs.dune.com/api-reference/overview/authentication"
     },
     "OPENAI_API_KEY": {

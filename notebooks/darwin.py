@@ -79,7 +79,7 @@ def _(EXCLUDED, evaluate, load_token, mo, os, picker, registers, tokens, view):
     llm_btn = mo.ui.run_button(label="Run the LLM pass" if not td.judgments else "Run the LLM pass again",
                                disabled=td.is_sample or not os.environ.get("OPENAI_API_KEY"))
     _note = ("Fictional sample: its lookups, answers and sentences are made up and fixed." if td.is_sample else
-             "Looks up the facts that aren't on-chain, answers the foundation and quality questions, and writes the "
+             "Looks up the facts that aren't onchain, answers the foundation and quality questions, and writes the "
              "sentences: 20 OpenAI calls with web search. Results are saved with the token.")
     mo.vstack([mo.Html(view.token_card(td, result)), llm_btn, mo.md(f"_{_note}_")], gap=0.5)
     return folder, llm_btn, result, td
@@ -101,7 +101,7 @@ def _(evaluate, explain, folder, judges, llm_btn, load_token, lookups, mo, picke
 @app.cell
 def _(charts, mo, td, view):
     mo.vstack([
-        mo.Html(view.section(2, "On-chain picture",
+        mo.Html(view.section(2, "Onchain picture",
                              "Weekly price with its 40-week average, supply after mints and burns, the biggest holders, "
                              "and DEX volume. All from Dune.")),
         mo.hstack([charts.price(td), charts.supply(td)], widths="equal", gap=1.5),

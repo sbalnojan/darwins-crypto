@@ -45,7 +45,7 @@ Every level exists to eliminate tokens, not to manufacture reasons to buy. No to
 
 ### Level 0 — The universe
 
-One token at a time, judged in USD. The numbers come from on-chain data: price history, supply, holders, issuance, liquidity. Facts that aren't on-chain (upcoming unlocks, who can change the contract, hacks) are looked up on the web by an LLM, one fact per call, with sources. The judgment calls that numbers can't settle (is there a lasting idea, who is behind it, is it a quality business) come from LLM judges with a fixed rubric, one call per question.
+One token at a time, judged in USD. The numbers come from onchain data: price history, supply, holders, issuance, liquidity. Facts that aren't onchain (upcoming unlocks, who can change the contract, hacks) are looked up on the web by an LLM, one fact per call, with sources. The judgment calls that numbers can't settle (is there a lasting idea, who is behind it, is it a quality business) come from LLM judges with a fixed rubric, one call per question.
 
 ### Level 1 — Zero-tolerance exclusions
 
