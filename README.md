@@ -17,6 +17,7 @@ A screening tool for my own judgment, not investment advice.
 5. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
 6. **Charts:** price with its 40-week average, supply, holders, DEX volume.
 7. **Agent:** "Let's talk about it" at the bottom; reads the cached tables and the answers, and runs Dune queries.
+8. **Save:** my notes plus the whole analysis (verdict, checks with sources, answers, charts, Dune tables, chat) go to `analyses/` as a pull request, so the due-diligence log is reviewed and kept in git.
 
 Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs/philosophy.md).
 
@@ -65,8 +66,10 @@ crypto_filter/judges.py    the LLM judges: one call per criterion, cached as jud
 crypto_filter/lookups.py   web lookups for facts that aren't on-chain, cached as lookups.json
 crypto_filter/explain.py   one plain sentence per exclusion, cached as explanations.json
 crypto_filter/agent.py     the chat agent and its tools
+crypto_filter/record.py    saves an analysis to analyses/ and opens the pull request
 crypto_filter/dune.py      runs queries/ against Dune, caches results, logs credits
 queries/*.sql              one DuneSQL query per table the rules use
+analyses/                  the due-diligence log: one folder per saved analysis
 data/samples/              fictional sample tokens
 data/cache/                tokens fetched from Dune (one folder each, with overrides.json for facts filled in by hand)
 data/exclusions.csv        tokens currently excluded, and until when
