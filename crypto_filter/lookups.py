@@ -1,4 +1,4 @@
-"""Facts that aren't on-chain (or not easily), looked up by an LLM with web search.
+"""Facts that aren't onchain (or not easily), looked up by an LLM with web search.
 
 One call per fact, each with sources. Results are cached in the token folder as
 lookups.json. A value filled in by hand in overrides.json always wins over a lookup.

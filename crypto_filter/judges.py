@@ -86,7 +86,7 @@ def _prompt(kind: str, c: dict, meta: dict, facts: dict) -> str:
             f"'What I Learned About Investing from Darwin': avoid big risks, buy high quality at a fair price. "
             f"Be strict: when in doubt, the token has to earn it.\n\n"
             f"Token: {meta.get('symbol')} on {meta.get('chain')}, contract {meta.get('address')}.\n"
-            f"On-chain facts from Dune (computed by the screen): {json.dumps(known, default=str)}\n\n"
+            f"Onchain facts from Dune (computed by the screen): {json.dumps(known, default=str)}\n\n"
             f"Criterion: {c['name']}\n{c['question']}\n")
     if kind == "foundation":
         tail = (f"Answer 'fail' if {c['fail_if']} Answer 'unknown' if you can't tell with reasonable confidence; "

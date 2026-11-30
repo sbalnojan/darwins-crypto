@@ -94,7 +94,7 @@ def hero() -> str:
 <div style="font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin-top:8px">Crypto investing like Darwin, part 1</div>
 <div style="color:#8B98A9;font-size:15px;line-height:1.55;margin-top:10px;max-width:760px">
 I'm trying Pulak Prasad's way of investing on tokens: first rule out everything I shouldn't own, then judge what's left
-on quality and price. The numbers come from Dune. Facts that aren't on-chain, and the judgment calls, come from LLM calls
+on quality and price. The numbers come from Dune. Facts that aren't onchain, and the judgment calls, come from LLM calls
 with web search, one question per call. Not investment advice.</div></div>"""
 
 

@@ -4,14 +4,14 @@ I'm trying a crypto version of my investing philosophy, based loosely on the inv
 
 A screening tool for my own judgment, not investment advice.
 
-![The notebook on UNI: token card, on-chain charts, the nine exclusions, quality, and the chat running its own Dune query](docs/img/demo.gif)
+![The notebook on UNI: token card, onchain charts, the nine exclusions, quality, and the chat running its own Dune query](docs/img/demo.gif)
 
 <sub>UNI on Ethereum, 30 Nov 2026. Excluded until 1 March 2027: down 24% over twelve months, and you don't need UNI to use Uniswap.</sub>
 
 ## How it works
 
 1. **Pick a token**, or fetch a new one from Dune by chain and contract address.
-2. **Level 1:** nine exclusions. Numbers from Dune; facts that aren't on-chain (unlocks, admin keys, hacks…) from web lookups by an LLM; a long-term foundation check by three LLM judges. Each row gets a plain sentence saying what it means for this token. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
+2. **Level 1:** nine exclusions. Numbers from Dune; facts that aren't onchain (unlocks, admin keys, hacks…) from web lookups by an LLM; a long-term foundation check by three LLM judges. Each row gets a plain sentence saying what it means for this token. One fail excludes the token for 13 weeks. (Fair window IMHO, until then, the fundamentals of the exclusion criteria don't really change)
 3. **Level 2:** quality the Prasad way: six LLM judges, one question each, assembled into a score out of 100.
 4. **Level 3:** fair price; that's exclusion 5.
 5. **Verdict:** eligible, excluded until a date, skipped (missing data), or not eligible.
@@ -27,11 +27,11 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 
 ![Token card for UNI](docs/img/card.png)
 
-**The on-chain picture,** straight from Dune: price against its 40-week average, supply after mints and burns, the biggest holders (exchanges and contracts don't count toward the top-10 share), and DEX volume.
+**The onchain picture,** straight from Dune: price against its 40-week average, supply after mints and burns, the biggest holders (exchanges and contracts don't count toward the top-10 share), and DEX volume.
 
 ![Charts for UNI](docs/img/charts.png)
 
-**Every exclusion in one sentence.** The LLM writes what the rule means for this token from the numbers underneath. Facts that aren't on-chain show where they came from.
+**Every exclusion in one sentence.** The LLM writes what the rule means for this token from the numbers underneath. Facts that aren't onchain show where they came from.
 
 ![The exclusions table](docs/img/exclusions.png)
 
@@ -43,7 +43,7 @@ Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs
 
 Open the repo in GitHub Codespaces. It needs two keys, both set as [Codespaces secrets](https://github.com/settings/codespaces) with access to this repo:
 
-- **`DUNE_API_KEY`**: the notebook needs somewhere to pull on-chain analytics from, and I've chosen [Dune](https://dune.com). Create an API key in your Dune team settings (the API needs a paid plan or Dune's trial).
+- **`DUNE_API_KEY`**: the notebook needs somewhere to pull onchain analytics from, and I've chosen [Dune](https://dune.com). Create an API key in your Dune team settings (the API needs a paid plan or Dune's trial).
 - **`OPENAI_API_KEY`**: for the LLM judges and the agent at the bottom of the notebook.
 
 Codespaces reads secrets when it starts, so restart the Codespace after adding one. Then:
@@ -56,6 +56,8 @@ marimo edit notebooks/darwin.py    # change it
 Without a Dune key the notebook runs on three **fictional sample tokens** in `data/samples/`, with fictional lookups, answers and sentences, one for each path through the rules: AMMX (eligible), NEWT (excluded) and SLOWX (not eligible: a weak link in its economics).
 
 Tests: `pytest`.
+
+**What one run costs.** Fetching a token: six Dune queries, about 52 credits for UNI, paid once per token because the results are cached ([why](docs/rules.md#cost)). The LLM pass: 20 calls to `gpt-6.2-sol` with web search (10 fact lookups, 9 judges, 1 for the sentences). The chat: one or more calls per message; the agent's own Dune queries stop at 50 credits per chat.
 
 ## Talk it through in Claude Desktop
 
@@ -71,7 +73,7 @@ The GitHub integration only reads files on a branch, so an analysis shows up onc
 notebooks/darwin.py        the notebook
 crypto_filter/rules.py     the rules from docs/rules.md, as code
 crypto_filter/judges.py    the LLM judges: one call per criterion, cached as judgments.json
-crypto_filter/lookups.py   web lookups for facts that aren't on-chain, cached as lookups.json
+crypto_filter/lookups.py   web lookups for facts that aren't onchain, cached as lookups.json
 crypto_filter/explain.py   one plain sentence per exclusion, cached as explanations.json
 crypto_filter/agent.py     the chat agent and its tools
 crypto_filter/record.py    saves an analysis to analyses/ and opens the pull request

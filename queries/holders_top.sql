@@ -1,6 +1,7 @@
 -- Top 25 holders by share of supply, with exchange and contract flags.
 -- Used by: #6 pegs and control (top-10 share, excluding exchanges and contracts).
--- VERIFY on day 1: cex.addresses and {{chain}}.creation_traces names and columns.
+-- No date filter, on purpose: a balance is the sum of every transfer in and out since launch.
+-- See "Cost" in docs/rules.md.
 WITH moves AS (
     SELECT "to" AS address, amount AS delta
     FROM tokens.transfers
