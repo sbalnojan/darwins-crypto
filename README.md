@@ -4,6 +4,10 @@ I'm trying a crypto version of my investing philosophy, based loosely on the inv
 
 A screening tool for my own judgment, not investment advice.
 
+![The notebook on UNI: token card, on-chain charts, the nine exclusions, quality, and the chat running its own Dune query](docs/img/demo.gif)
+
+<sub>UNI on Ethereum, 30 Nov 2026. Excluded until 1 March 2027: down 24% over twelve months, and you don't need UNI to use Uniswap.</sub>
+
 ## How it works
 
 1. **Pick a token**, or fetch a new one from Dune by chain and contract address.
@@ -15,6 +19,24 @@ A screening tool for my own judgment, not investment advice.
 7. **Agent:** "Let's talk about it" at the bottom; reads the cached tables and the answers, and runs Dune queries.
 
 Rules: [`docs/rules.md`](docs/rules.md). Philosophy: [`docs/philosophy.md`](docs/philosophy.md).
+
+## What it looks like
+
+**The verdict first.** One tile per exclusion, plus quality. Amber means it failed.
+
+![Token card for UNI](docs/img/card.png)
+
+**The on-chain picture,** straight from Dune: price against its 40-week average, supply after mints and burns, the biggest holders (exchanges and contracts don't count toward the top-10 share), and DEX volume.
+
+![Charts for UNI](docs/img/charts.png)
+
+**Every exclusion in one sentence.** The LLM writes what the rule means for this token from the numbers underneath. Facts that aren't on-chain show where they came from.
+
+![The exclusions table](docs/img/exclusions.png)
+
+**Then ask.** The agent reads the cached tables and writes its own Dune queries when it needs more. Here it checked whether UNI's biggest wallets are selling.
+
+![The agent answering with a Dune query](docs/img/chat.png)
 
 ## Run it
 
