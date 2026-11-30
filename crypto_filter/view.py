@@ -140,7 +140,7 @@ def token_card(td: TokenData, result: Result) -> str:
 <div style="display:flex;gap:28px;flex-wrap:wrap">{stat_html}</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px">{tiles}</div>
 {f'<div>{reasons}</div>' if reasons else ''}
-<div><a href="#talk" class="mono dc-talk">Let's talk about it ↓</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#talk" class="mono dc-talk">Let's talk about it ↓</a><a href="#save" class="mono dc-talk">Save to the log ↓</a></div>
 </div>"""
 
 

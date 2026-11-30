@@ -27,5 +27,8 @@
     "OPENAI_API_KEY": {
       "description": "OpenAI key for the agent chat cell"
     }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   }
 }

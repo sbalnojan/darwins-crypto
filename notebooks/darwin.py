@@ -14,11 +14,11 @@ def _():
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-    from crypto_filter import charts, dune, explain, judges, lookups, registers, view
+    from crypto_filter import charts, dune, explain, judges, lookups, record, registers, view
     from crypto_filter.agent import Agent
     from crypto_filter.data import list_tokens, load_token
     from crypto_filter.rules import EXCLUDED, evaluate
-    return (Agent, EXCLUDED, charts, dune, evaluate, explain, judges, list_tokens, load_token, lookups, mo, os, registers, view)
+    return (Agent, EXCLUDED, charts, dune, evaluate, explain, judges, list_tokens, load_token, lookups, mo, os, record, registers, view)
 
 
 @app.cell
@@ -150,6 +150,34 @@ def _(Agent, folder, mo, view):
                              anchor="talk")),
         chat,
     ])
+    return
+
+
+@app.cell
+def _(mo, td, view):
+    notes = mo.ui.text_area(placeholder="What do I make of it? What would change my mind?", full_width=True, rows=5)
+    with_chat = mo.ui.checkbox(value=True, label="Include the chat")
+    save_btn = mo.ui.run_button(label="Save as a pull request", disabled=td.is_sample)
+    _note = ("Fictional sample: nothing to save." if td.is_sample else
+             "Writes my notes, the verdict, every check with its sources, the answers, the charts, the Dune tables and the chat "
+             "to analyses/ on a new branch, and opens a pull request. The checkout this notebook runs in isn't touched.")
+    mo.vstack([
+        mo.Html(view.section(6, "Save to the log", "A due-diligence record, kept in this repo.", anchor="save")),
+        notes, with_chat, save_btn, mo.md(f"_{_note}_"),
+    ], gap=0.6)
+    return notes, save_btn, with_chat
+
+
+@app.cell
+def _(chat, mo, notes, record, result, save_btn, td, with_chat):
+    mo.stop(not save_btn.value)
+    try:
+        with mo.status.spinner(title="Writing the record and opening the pull request…"):
+            _out = record.open_pr(td, result, notes.value, chat.value if with_chat.value else None)
+        _msg = mo.callout(mo.md(f"Saved to `{_out['path']}` · **[open the pull request]({_out['url']})**"), kind="success")
+    except Exception as _e:
+        _msg = mo.callout(mo.md(f"**Couldn't save:** {_e}"), kind="danger")
+    _msg
     return
 
 

@@ -5,3 +5,4 @@ pandas
 altair
 python-dotenv
 pytest
+vl-convert-python
