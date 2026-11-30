@@ -1,4 +1,4 @@
-# Crypto investing like Darwin · part 1
+# Crypto investing like Darwin
 
 I'm trying a crypto version of my investing philosophy, based loosely on the investment philosophies of Pulak Prasad & Howard Marks: first rule out everything I shouldn't own, then judge what's left on quality and price. This repo is a marimo notebook that does that for one token at a time. The numbers come from Dune; the judgment calls come from LLM judges with a fixed rubric. The notebook ends in a chat with an agent that knows the philosophy and the numbers, and can run more analytics queries (via Dune.com).
 
