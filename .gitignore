@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 __marimo__/
 .ipynb_checkpoints/
+
+# Local data: cached Dune pulls and the credit log stay out of git
+data/cache/
+data/credits.csv
