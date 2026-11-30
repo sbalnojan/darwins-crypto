@@ -18,7 +18,7 @@ from .judges import DEFAULT_MODEL
 # id: (exclusion, question, JSON type of the value)
 FACTS = {
     "can_freeze": ("1", "Can the token contract (or an admin) pause transfers, freeze balances or blacklist addresses?", "boolean"),
-    "exploit_last_26w": ("1", "Has the token, its protocol or a bridge it depends on been exploited or hacked in the last 26 weeks?", "boolean"),
+    "exploit_last_26w": ("1", "In the last 26 weeks, was there a hack or exploit that cost holders of this token money or made it hard to sell: the token contract itself, the protocol's own contracts or treasury, or a bridge that holds this token? Answer false for incidents at third parties (another bridge, a relayer, a front-end, a fork, phishing) that did not touch this token, its holders or the protocol's funds.", "boolean"),
     "unlocks_next_13w": ("3", "What fraction of the current circulating supply is scheduled to unlock (vesting, cliffs) in the next 13 weeks? "
                               "Answer as a fraction, e.g. 0.04 for 4%. 0 if fully vested.", "number"),
     "treasury_sold_13w": ("3", "What fraction of total supply did the project treasury or foundation sell in the last 13 weeks? "

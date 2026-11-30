@@ -81,7 +81,7 @@ def _(EXCLUDED, evaluate, load_token, mo, os, picker, registers, tokens, view):
     _note = ("Fictional sample: its lookups, answers and sentences are made up and fixed." if td.is_sample else
              "Looks up the facts that aren't on-chain, answers the foundation and quality questions, and writes the "
              "sentences: 20 OpenAI calls with web search. Results are saved with the token.")
-    mo.vstack([mo.Html(view.token_card(td, result)), mo.hstack([llm_btn, mo.md(f"_{_note}_")], justify="start", align="center")])
+    mo.vstack([mo.Html(view.token_card(td, result)), llm_btn, mo.md(f"_{_note}_")], gap=0.5)
     return folder, llm_btn, result, td
 
 
