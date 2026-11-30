@@ -1,6 +1,7 @@
 -- Weekly mints and burns, and the running supply they add up to.
 -- Used by: #4 erratic supply policy, #7 net dilution (info).
--- Scans the token's whole transfer history (no date filter): check the credit cost on day 1.
+-- No date filter, on purpose: supply is the running sum of every mint and burn since launch, so a
+-- window would get the level wrong. Only mint and burn rows are read. See "Cost" in docs/rules.md.
 WITH flows AS (
     SELECT
         date_trunc('week', block_date) AS week,

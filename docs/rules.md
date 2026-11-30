@@ -7,7 +7,7 @@ The philosophy in [`philosophy.md`](philosophy.md), as checks the notebook can r
 - One FAIL in Level 1 excludes the token for 13 weeks. The clock restarts if the condition comes back.
 - Missing data means skip. A judge that answers "unknown" counts as missing.
 - A great score elsewhere never makes up for a failed exclusion.
-- Facts that aren't on-chain come from web lookups: one LLM call with web search per fact, with sources. A value filled in by hand in a token's `overrides.json` wins over a lookup.
+- Facts that aren't onchain come from web lookups: one LLM call with web search per fact, with sources. A value filled in by hand in a token's `overrides.json` wins over a lookup.
 - LLM judges answer one question each, with a fixed rubric, and their answers are cached with the token. The chat agent never changes a verdict.
 
 ## Level 1: the nine exclusions
@@ -55,3 +55,14 @@ Each criterion is its own LLM call, scored 0–5 against a rubric (`crypto_filte
 ## Level 4: optional ranking across tokens analyzed
 
 Highest quality score first; ties broken by the smaller gap to holders' cost.
+
+## Cost
+
+Three of the six Dune queries read a token's whole history, with no date filter, on purpose:
+
+- `supply_weekly`: supply is the running sum of every mint and burn since launch, so a window gets the level wrong.
+- `holders_top`: a balance is the sum of every transfer in and out since launch.
+- `contract_events`: a pause or freeze at any point shows the contract can do it.
+
+That's the price of getting supply, holders and exit risk right, and it's paid once per token: the results are cached, and nothing reruns until I fetch the token again. Measured on UNI, one of the oldest and busiest ERC-20 tokens, all six queries together cost about 52 credits. Younger tokens have less history and cost less.
+
